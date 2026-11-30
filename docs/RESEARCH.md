@@ -14,7 +14,7 @@
    Hidden fees that show up at checkout are seen as sneaky by 86% of shoppers in Which?'s research.
    In StubHub's field test, shoppers who met fees only at checkout were much more likely to drop off than those shown the full price up front.
    J'S shows the full price everywhere: hero, product page, cart and WhatsApp message.
-2. **Price per roll: "under 60 EGP a roll."**
+2. **Price per roll — removed: the site shows the box price only.**
    A bundle price that divides cleanly shifts attention from the whole box to the single unit, which makes the purchase easier to justify.
 3. **Split the box (social proof → social math).**
    The slider turns 350 into "≈116.67 EGP each" for 3 friends and shows whose rolls are whose.

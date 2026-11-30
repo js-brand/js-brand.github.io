@@ -17,7 +17,6 @@ You can reuse every line here in captions, stories and ads.
 |---|---|
 | The Big Mood Box — 6 Classic Cinnamon Rolls | البوكس الكبير — 6 رول كلاسيك |
 | 350 EGP, delivery included. | 350 جنيه شامل التوصيل… ولا جنيه زيادة. |
-| under 60 EGP a roll | أقل من 60 جنيه للرول |
 | Split the box. | قسّمها على الشلة. |
 | Order for the group | اطلب للشلة |
 
