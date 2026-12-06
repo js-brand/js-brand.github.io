@@ -1,4 +1,4 @@
-/* J'S Big Mood Box — CSS 3D box with N rolls (default 6). No libraries. */
+/* J'S boxes — CSS 3D box with 3, 6 or 12 rolls (default 6). No libraries. */
 (function () {
   const ROLL = 'assets/illustrations/roll-top-flat.svg';
   const LOGO = 'assets/brand/wordmark-sticker.svg';
@@ -8,9 +8,12 @@
     const o = Object.assign({ count: 6, maxScale: 1.15, open: false, rx: -30, ry: -32, interactive: true, hint: true }, opts);
     if (!o.label) o.label = `The J'S Big Mood Box with ${o.count} Classic Cinnamon Rolls`;
     const cols = o.count <= 6 ? 3 : 4, rowsN = Math.ceil(o.count / cols);
-    host.classList.add('b3');
+    /* box size follows the roll count so every roll stays round */
+    const DIM = o.count <= 3 ? [360, 130] : o.count <= 6 ? [440, 330] : [520, 395];
+    const title = o.title || 'THE BIG MOOD BOX';
+    host.classList.add('b3'); host.dataset.count = o.count;
     const rolls = Array.from({ length: o.count }, (_, i) => `<div class="b3-roll" data-i="${i}">${[0, 6, 12, 18].map(z => `<i style="--z:${z}"></i>`).join('')}<img src="${ROLL}" alt="" draggable="false"><span class="tagdot"></span></div>`).join('');
-    host.innerHTML = `<div class="b3-scene"><div class="b3-scale"><div class="b3-rig">
+    host.innerHTML = `<div class="b3-scene"><div class="b3-scale"><div class="b3-rig" style="--W:${DIM[0]}px;--D:${DIM[1]}px">
       <div class="b3-f b3-shadow"></div>
       <div class="b3-f b3-tb b3-bottom b3-in"></div>
       <div class="b3-f b3-tb b3-liner"><div class="b3-rolls" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rowsN},1fr);gap:${cols === 3 ? 16 : 8}px">${rolls}</div></div>
@@ -23,7 +26,7 @@
       <div class="b3-f b3-sd b3-left-in b3-in"></div>
       <div class="b3-f b3-sd b3-right-in b3-in"></div>
       <div class="b3-f b3-tb b3-lidhinge"><div class="b3-lid">
-        <div class="b3-lid-out"><div class="lidart"><img src="${LOGO}" alt="" draggable="false"><b>THE BIG MOOD BOX</b><small>${o.count} CLASSIC CINNAMON ROLLS</small></div><img class="seal" src="${SEAL}" alt="" draggable="false"></div>
+        <div class="b3-lid-out"><div class="lidart"><img src="${LOGO}" alt="" draggable="false"><b>${title}</b><small>${o.count} CLASSIC CINNAMON ROLLS</small></div><img class="seal" src="${SEAL}" alt="" draggable="false"></div>
         <div class="b3-lid-in"><span>A LITTLE SOMETHING GOOD.</span></div>
         <div class="b3-lip"></div>
       </div></div>
@@ -31,7 +34,7 @@
     const rig = host.querySelector('.b3-rig'), scale = host.querySelector('.b3-scale');
     let rx = o.rx, ry = o.ry, open = !!o.open;
     const apply = () => { rig.style.setProperty('--rx', rx + 'deg'); rig.style.setProperty('--ry', ry + 'deg'); rig.style.setProperty('--open', (open ? 118 : 0) + 'deg'); host.setAttribute('aria-pressed', String(open)); };
-    const fit = () => { const w = host.clientWidth || 600; scale.style.setProperty('--k', Math.min(o.maxScale, w / 640).toFixed(3)); };
+    const fit = () => { const w = host.clientWidth || 600; scale.style.setProperty('--k', Math.min(o.maxScale, w / (o.fitW || (DIM[0] > 440 ? DIM[0] * 1.75 : 640))).toFixed(3)); };
     const ro = new ResizeObserver(fit); ro.observe(host); fit(); apply();
 
     if (o.interactive) {

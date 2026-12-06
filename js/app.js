@@ -17,6 +17,14 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 const featured = P.find(p => p.featured && canBuy(p)) || P.find(canBuy) || P[0];
+/* البوكسات: 3 أحجام (3 · 6 · 12 رول)، مترتبة من الصغير للكبير */
+const BOXES = P.filter(p => p.category === 'boxes' && canBuy(p)).sort((a, b) => a.pieces - b.pieces);
+const boxOf = id => BOXES.find(b => b.id === id) || featured;
+const BOX_HELP = '. اسحب أو استخدم الأسهم عشان تلفّه، ودوس Enter عشان تفتح أو تقفل الغطا.';
+const mountBox = (el, p, opts = {}) => (window.JSBox && el && p) ? JSBox(el, Object.assign({ count: p.pieces || 6, title: p.lid, hint: false, label: `${p.nameAr || p.name} من J'S وفيه ${p.pieces} رول`, help: BOX_HELP }, opts)) : null;
+function sizePicker(name, sel, label = 'حجم البوكس') {
+  return `<div class="sizes" role="radiogroup" aria-label="${label}">${BOXES.map(b => `<label class="size${b.featured ? ' star' : ''}"><input type="radio" name="${name}" value="${esc(b.id)}"${b.id === sel ? ' checked' : ''}><span class="sz-n">${b.pieces}</span><span class="sz-u">رول</span><b>${esc(fmt(b.price))}</b></label>`).join('')}</div>`;
+}
 const nm = p => p.nameAr || p.name;
 const sub = p => p.subtitleAr || p.subtitle || '';
 const unitAr = p => p.unitLabel === 'box' ? 'بوكس' : 'رول';
@@ -39,8 +47,9 @@ const MEDIA = {
 };
 const photo = k => (C.photos && C.photos[k]) || MEDIA[k].src;
 const isRender = k => !!MEDIA[k].render && !(C.photos && C.photos[k]);
-const PRODUCT_SHOTS = { 'big-mood-box': ['boxOpen', 'hero', 'boxTop', 'shared', 'forkPull'], 'classic-roll': ['hero', 'rollWide', 'rollPlate', 'forkPull'] };
-const tagFor = k => isRender(k) ? '<span class="tagm">3D</span>' : MEDIA[k].anim ? '<span class="tagm">متحرك</span>' : '';
+MEDIA.live = { live: true, ar: 'البوكس 3D — لفّه وافتحه', alt: '' };
+const PRODUCT_SHOTS = { 'mini-box': ['live', 'hero', 'rollWide', 'forkPull'], 'big-mood-box': ['live', 'boxOpen', 'hero', 'boxTop', 'shared', 'forkPull'], 'squad-box': ['live', 'hero', 'rollPlate', 'drizzle', 'forkPull'], 'classic-roll': ['hero', 'rollWide', 'rollPlate', 'forkPull'] };
+const tagFor = k => MEDIA[k].live ? '' : isRender(k) ? '<span class="tagm">3D</span>' : MEDIA[k].anim ? '<span class="tagm">متحرك</span>' : '';
 const RENDER_NOTE = 'رندر 3D — بيتبدل بصورة البوكس الحقيقية';
 
 /* ---------- السلة ---------- */
@@ -98,8 +107,19 @@ function buyBlock(p, ctx) {
 /* ---------- الصفحات ---------- */
 function renderMenu() {
   const live = P.filter(p => CATS.find(c => c.id === p.category && c.status === 'live'));
-  live.sort((a, b) => (canBuy(b) - canBuy(a)) || (b.featured - a.featured));
+  const order = p => p.category === 'boxes' ? p.pieces : 99;
+  live.sort((a, b) => (canBuy(b) - canBuy(a)) || (order(a) - order(b)));
   $('#menuSlot').innerHTML = live.map(p => {
+    if (p.category === 'boxes') return `<article class="menu-card reveal${canBuy(p) ? '' : ' soon'}${p.featured ? ' star' : ''}">
+      <div class="pic pic3d"><div class="mini3d" data-box3d="${esc(p.id)}" dir="ltr"></div>${p.tagAr ? `<span class="sticker${p.featured ? '' : ' cream'}">${esc(p.tagAr)}</span>` : ''}<span class="cnt" aria-hidden="true"><b>${p.pieces}</b>رول</span></div>
+      <div class="body">
+        <h2><a href="#${esc(p.slug)}">${esc(nm(p))}</a></h2>
+        <p class="en-name" lang="en" dir="ltr">${esc(p.name)}</p>
+        <p class="sub">${esc(sub(p))}</p>
+        <p class="lede" style="margin-top:10px;color:var(--coffee)">${esc(p.descriptionAr || p.description)}</p>
+        ${buyBlock(p, 'menu')}
+        <p style="margin-top:14px"><a href="#${esc(p.slug)}" style="font-weight:700;color:var(--bur)">التفاصيل</a></p>
+      </div></article>`;
     const shot = p.id === 'classic-roll' ? 'rollWide' : (PRODUCT_SHOTS[p.id] || [])[0];
     return `<article class="menu-card reveal${canBuy(p) ? '' : ' soon'}">
       <div class="pic"><img src="${esc(shot ? photo(shot) : p.image)}" alt="${esc(shot ? MEDIA[shot].alt : nm(p))}" loading="lazy">${p.featured ? '<span class="sticker cream">التوقيع بتاعنا</span>' : canBuy(p) ? '' : '<span class="sticker bur">قريب</span>'}${shot && isRender(shot) ? `<span class="ph">${RENDER_NOTE}</span>` : ''}</div>
@@ -112,22 +132,25 @@ function renderMenu() {
         <p style="margin-top:14px"><a href="#${esc(p.slug)}" style="font-weight:700;color:var(--bur)">التفاصيل</a></p>
       </div></article>`;
   }).join('');
+  $$('#menuSlot [data-box3d]').forEach(el => mountBox(el, byId(el.dataset.box3d), { open: true, rx: -38, ry: -26, fitW: 760 }));
   $('#laterSlot').innerHTML = CATS.filter(c => c.status !== 'live').map(c => `<div class="ticket reveal"><span class="lbl">قريب</span><h3>${esc(c.nameAr || c.name)}</h3><p>${esc(c.ar || c.blurb || '')}</p></div>`).join('');
 }
 function renderDetail(p) {
   const d = p.details || {}, shots = PRODUCT_SHOTS[p.id] || [], main = shots[0];
+  const sizes = p.category === 'boxes' && BOXES.length > 1 ? `<nav class="size-switch" aria-label="أحجام البوكس">${BOXES.map(b => `<a href="#${esc(b.slug)}"${b.id === p.id ? ' aria-current="page"' : ''}><b>${b.pieces}</b><span>رول</span><small>${esc(fmt(b.price))}</small></a>`).join('')}</nav>` : '';
   const fact = (k, v, f) => `<li><b>${k}</b><span>${v ? esc(v) : f}</span></li>`;
   $('#detailSlot').innerHTML = `<nav class="crumbs" aria-label="إنت فين"><a href="#home">الرئيسية</a><span aria-hidden="true">/</span><a href="#rolls">المنيو</a><span aria-hidden="true">/</span><span aria-current="page">${esc(nm(p))}</span></nav>
   <div class="pd" style="margin-top:22px">
     <div>
-      <div class="pd-main" id="pdMain"><img src="${esc(main ? photo(main) : p.image)}" alt="${esc(main ? MEDIA[main].alt : nm(p))}"><span class="ph"${main && isRender(main) ? '' : ' hidden'}>${RENDER_NOTE}</span></div>
-      ${shots.length > 1 ? `<div class="thumbs">${shots.map((k, i) => `<button type="button" class="thumb" data-shot="${k}" aria-pressed="${i === 0}" aria-label="اعرض ${esc(MEDIA[k].ar)}"><img src="${esc(photo(k))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      <div class="pd-main" id="pdMain"></div>
+      ${shots.length > 1 ? `<div class="thumbs">${shots.map((k, i) => `<button type="button" class="thumb${MEDIA[k].live ? ' t3d' : ''}" data-shot="${k}" aria-pressed="${i === 0}" aria-label="اعرض ${esc(MEDIA[k].ar)}">${MEDIA[k].live ? `<span>3D</span><small>${p.pieces} رول</small>` : `<img src="${esc(photo(k))}" alt="" loading="lazy">`}</button>`).join('')}</div>` : ''}
     </div>
     <div class="pd-sticky">
       ${p.featured ? '<span class="sticker">التوقيع بتاعنا</span>' : ''}
       <h1>${esc(nm(p))}</h1>
       <p class="en-name" lang="en" dir="ltr">${esc(p.name)}</p>
       <p class="sub" style="font-weight:700;color:var(--coffee);margin:0 0 8px">${esc(sub(p))}</p>
+      ${sizes}
       <p class="lede" style="color:var(--coffee)">${esc(p.descriptionAr || p.description)}</p>
       ${buyBlock(p, 'pd')}
       <ul class="facts">
@@ -138,16 +161,40 @@ function renderDetail(p) {
         <li><b>التوصيل</b><span data-delivery-text></span></li>
         <li><b>الدفع</b><span>إنستاباي، بعد ما J'S تأكد طلبك.</span></li>
       </ul>
-      ${p.id !== 'big-mood-box' && canBuy(byId('big-mood-box')) ? '<p style="margin-top:18px"><a class="btn bur" href="#big-mood-box">خدها في البوكس الكبير</a></p>' : ''}
+      ${p.category !== 'boxes' && BOXES.length ? '<p style="margin-top:18px"><a class="btn bur" href="#boxes">خدها في بوكس</a></p>' : ''}
     </div>
   </div>`;
+  const showShot = k => {
+    const m = $('#pdMain');
+    if (!k) { m.innerHTML = `<img src="${esc(p.image)}" alt="${esc(nm(p))}">`; return; }
+    if (MEDIA[k].live) { m.innerHTML = '<div class="pd3d" dir="ltr"></div><div class="b3-hint" dir="rtl">اسحب عشان تلفّه · دوس عشان تفتحه</div>'; mountBox($('.pd3d', m), p, { open: true, rx: -34, ry: -28, fitW: 820 }); return; }
+    m.innerHTML = `<img src="${esc(photo(k))}" alt="${esc(MEDIA[k].alt)}">${isRender(k) ? `<span class="ph">${RENDER_NOTE}</span>` : ''}`;
+  };
+  showShot(main);
   $$('#detailSlot .thumb').forEach(t => t.addEventListener('click', () => {
-    const k = t.dataset.shot, img = $('#pdMain img'); img.src = photo(k); img.alt = MEDIA[k].alt;
-    $('#pdMain .ph').hidden = !isRender(k);
+    showShot(t.dataset.shot);
     $$('#detailSlot .thumb').forEach(x => x.setAttribute('aria-pressed', String(x === t)));
   }));
   document.title = nm(p) + " — J'S";
   paintDelivery();
+}
+function renderBoxes() {
+  const g = $('#boxGrid'); if (!g) return;
+  g.innerHTML = BOXES.map(b => `<article class="size-card reveal${b.featured ? ' star' : ''}">
+    ${b.tagAr ? `<span class="sticker${b.featured ? ' cream' : ''}">${esc(b.tagAr)}</span>` : ''}
+    <a class="sc-3d" href="#${esc(b.slug)}" aria-label="${esc(nm(b))} — ${b.pieces} رول"><div data-box3d="${esc(b.id)}" dir="ltr"></div></a>
+    <p class="sc-count"><b>${b.pieces}</b><span>رول</span></p>
+    <h3><a href="#${esc(b.slug)}">${esc(nm(b))}</a></h3>
+    <p class="en-name" lang="en" dir="ltr">${esc(b.name)}</p>
+    <p class="sc-line">${esc(b.descriptionAr || b.description)}</p>
+    <div class="ticket sc-price"><b>${esc(fmt(b.price))}</b><small>${b.deliveryIncluded ? 'شامل التوصيل' : 'التوصيل بيتأكد'}</small></div>
+    <button class="btn ${b.featured ? 'cream' : 'bur'} big" type="button" data-add="${esc(b.id)}">ضيفه للطلب</button>
+  </article>`).join('');
+  $$('[data-box3d]', g).forEach(el => {
+    const bx = mountBox(el, byId(el.dataset.box3d), { open: true, rx: -42, ry: -24, interactive: false, fitW: 820 });
+    const card = el.closest('.size-card');
+    if (bx && !reduced) { card.addEventListener('pointerenter', () => bx.view(-28, -44)); card.addEventListener('pointerleave', () => bx.view(-42, -24)); }
+  });
 }
 function renderFounder() {
   const f = C.founder, en = f.name, comm = (C.community && C.community.name) || "Little Treats with J'S";
@@ -186,27 +233,29 @@ function renderDrop() {
 }
 function deliveryText() {
   const d = C.delivery, parts = [];
-  const incl = featured && featured.deliveryIncluded && isNum(featured.price);
+  const incl = BOXES.length && BOXES.every(b => b.deliveryIncluded && isNum(b.price));
   parts.push('التوصيل متاح في ' + cityAr + (d.areas.length ? ' — ' + d.areas.join('، ') : '') + '.');
-  if (incl) parts.push(`وداخل في سعر ${nm(featured)} (${fmt(featured.price)}).`);
+  if (incl) parts.push(BOXES.length > 1 ? 'وداخل في سعر كل البوكسات.' : `وداخل في سعر ${nm(BOXES[0])} (${fmt(BOXES[0].price)}).`);
   else parts.push(isNum(d.fee) ? 'مصاريف التوصيل: ' + fmt(d.fee) + '.' : 'مصاريف التوصيل بتتأكد على الواتساب.');
   parts.push(d.eta ? d.eta + '.' : 'J\'S بتأكد التوفر وميعاد التوصيل على الواتساب.');
   return parts.join(' ');
 }
 function paintDelivery() { $$('[data-delivery-text]').forEach(el => el.textContent = deliveryText()); }
 function renderFaq() {
-  const d = C.delivery, box = byId('big-mood-box'), single = byId('classic-roll');
+  const d = C.delivery, box = featured, single = byId('classic-roll');
+  const list = BOXES.map(b => `<b>${esc(nm(b))}</b> (${b.pieces} رول): ${isNum(b.price) ? fmt(b.price) : 'بيتأكد على الواتساب'}`).join('<br>');
+  const allIncl = BOXES.every(b => b.deliveryIncluded);
   const qa = [
-    ['أطلب إزاي؟', `ضيف ${esc(nm(box))}، اكتب بياناتك في <a href="#order">صفحة الطلب</a>، ودوس <b>كمّل على الواتساب</b>. هتلاقي الرسالة مكتوبة جاهزة — دوس إرسال بس.`],
-    ['البوكس فيه إيه؟', `${esc(box.details.inside)}. بوكس واحد، ${box.pieces} رول.`],
-    ['بكام؟', isNum(box.price) ? `${fmt(box.price)} للبوكس${box.deliveryIncluded ? '، شامل التوصيل في ' + esc(cityAr) + '. مفيش أي حاجة زيادة' : ''}.` : 'J\'S بتأكد السعر معاك على الواتساب.'],
+    ['أطلب إزاي؟', `اختار <a href="#boxes">حجم البوكس</a> وضيفه، اكتب بياناتك في <a href="#order">صفحة الطلب</a>، ودوس <b>كمّل على الواتساب</b>. هتلاقي الرسالة مكتوبة جاهزة — دوس إرسال بس.`],
+    ['البوكس فيه إيه؟', `رول سينامون كلاسيك، وفي ${BOXES.length} أحجام: ${BOXES.map(b => b.pieces + ' رول').join('، ')}.`],
+    ['بكام؟', `${list}<br>${allIncl ? 'كلهم شامل التوصيل في ' + esc(cityAr) + '. مفيش أي حاجة زيادة.' : 'J\'S بتأكد التوصيل معاك على الواتساب.'}`],
     ['كده الطلب اتأكد؟', 'لسه. رسالتك دي طلب، وJ\'S بترد تأكد التوفر وميعاد التوصيل. الطلب بيتأكد لما J\'S تقول.'],
     ['بتوصّلوا فين؟', `${esc(cityAr)}. ${d.areas.length ? 'المناطق دلوقتي: ' + esc(d.areas.join('، ')) + '.' : 'اكتب منطقتك في الفورم وJ\'S هتأكد التوصيل ليها.'}`],
     ['هيوصل إمتى؟', d.eta ? esc(d.eta) + '.' : 'J\'S بتأكد معاك ميعاد التوصيل على الواتساب. مش هنخمّن.'],
     ['أدفع إزاي؟', 'إنستاباي، بعد ما J\'S تأكد طلبك. حوّل على الرقم اللي J\'S أكدته، ابعت السكرين على الواتساب، وJ\'S تراجعه بنفسها. <a href="#payment">خطوات الدفع</a>.'],
     ['إزاي أتنزل على البيدج؟', `اطلب البوكس وعلّم على <b>عايزين نتنزل على البيدج</b> في الفورم، صوّروا اللحظة وابعتوها لـ J'S على الواتساب — وهننزلكم مع كوميونتي <b lang="en" dir="ltr">${esc((C.community && C.community.name) || "Little Treats with J'S")}</b> ونعملكم منشن.`],
     ['ينفع أبعته هدية؟', 'أكيد — علّم على <b>هدية لحد تاني؟</b> في الفورم واكتب اسمه ورقمه. J\'S هتأكد التفاصيل معاك على الواتساب.'],
-    ['فيه رول لوحدها؟', canBuy(single) ? `أيوه — ${esc(nm(single))} بـ ${esc(priceLabel(single))}.` : `لسه. دلوقتي ${esc(nm(box))} هو الطريقة الوحيدة.`],
+    ['فيه رول لوحدها؟', canBuy(single) ? `أيوه — ${esc(nm(single))} بـ ${esc(priceLabel(single))}.` : `لسه. أصغر حاجة دلوقتي ${esc(nm(BOXES[0] || box))} (${(BOXES[0] || box).pieces} رول).`],
     ['المكونات والحساسية؟', box.details.allergens ? esc(box.details.allergens) : 'التفاصيل هتتكتب هنا قريب. لو عندك حساسية، اسأل J\'S على الواتساب قبل ما تطلب واكتبها في الملاحظات.'],
     ['ينفع أستلم بنفسي؟', d.pickup ? esc(d.pickup) : 'اسأل J\'S على الواتساب — الموقع بياخد طلبات توصيل بس دلوقتي.']
   ];
@@ -237,9 +286,9 @@ function renderMoods() {
 /* ---------- واجهة السلة ---------- */
 function linesHtml() {
   return `<ul class="lines">${cart.map(l => {
-    const p = byId(l.id), shot = p.id === 'classic-roll' ? 'hero' : (PRODUCT_SHOTS[p.id] || [])[0];
+    const p = byId(l.id);
     return `<li class="line" data-cid="${esc(p.id)}">
-      <div class="lp"><img src="${esc(shot ? photo(shot) : p.image)}" alt=""></div>
+      <div class="lp"><img src="${esc(photo('hero'))}" alt="">${p.category === 'boxes' ? `<span class="lpn">${p.pieces}</span>` : ''}</div>
       <div><div class="ln">${esc(nm(p))}</div><div class="lu">${esc(sub(p))} · ${isNum(p.price) ? fmt(p.price) + ' لل' + unitAr(p) : 'السعر بيتأكد على الواتساب'}</div>
         <div class="lc"><div class="qty sm" role="group" aria-label="عدد ${esc(nm(p))}" dir="ltr"><button type="button" data-act="cdec" aria-label="قلّل">−</button><input type="number" inputmode="numeric" min="1" max="${MAX}" value="${l.qty}" data-act="cset" aria-label="عدد ${esc(nm(p))}"><button type="button" data-act="cinc" aria-label="زوّد">+</button></div><button type="button" class="rm" data-act="cremove">شيل</button></div></div>
       ${isNum(p.price) ? `<div class="lt">${fmt(p.price * l.qty)}</div>` : ''}</li>`;
@@ -254,7 +303,7 @@ function totalsHtml() {
     <div class="grand"><dt>الإجمالي</dt><dd>${t.total !== null ? fmt(t.total) : TBC}</dd></div>
   </dl>${t.included && t.total !== null ? '<p class="note" style="margin-top:8px">ده السعر كله… ولا جنيه زيادة. J\'S بتأكد التوفر وميعاد التوصيل على الواتساب.</p>' : ''}`;
 }
-const emptyHtml = () => `<div class="empty"><img src="assets/images/box-closed.webp" alt="" width="150" height="188" style="border-radius:14px;border:2px solid var(--esp)"><h3>السلة فاضية… والمود واقف.</h3><p>حاجة حلوة على بُعد دوسة.</p><button class="btn bur" type="button" data-add="big-mood-box">ضيف البوكس الكبير</button></div>`;
+const emptyHtml = () => `<div class="empty"><img src="assets/images/box-closed.webp" alt="" width="150" height="188" style="border-radius:14px;border:2px solid var(--esp)"><h3>السلة فاضية… والمود واقف.</h3><p>حاجة حلوة على بُعد دوسة.</p><div class="buyrow" style="justify-content:center"><button class="btn bur" type="button" data-add="${esc(featured.id)}">ضيف ${esc(nm(featured))}</button><a class="btn cream" href="#boxes" data-close>شوف الأحجام</a></div></div>`;
 function renderCart() {
   const n = itemCount(), cc = $('#cartCount');
   cc.textContent = n; cc.dataset.n = n;
@@ -334,8 +383,22 @@ document.addEventListener('click', e => {
     el && el.focus();
   }
 });
+/* اختيار حجم البوكس (الهيرو، افتح البوكس، قسّمها) */
+function syncHero(id) {
+  const p = boxOf(id), add = $('#heroAdd');
+  add.dataset.add = p.id; $('.tag', add).textContent = fmt(p.price);
+  $('#heroNote').innerHTML = `<b>${esc(nm(p))}</b> · ${p.pieces} رول — شامل التوصيل في ${esc(cityAr)}… ولا جنيه زيادة.`;
+}
+$('#heroSizes').innerHTML = sizePicker('hero', featured.id, 'اختار حجم البوكس');
+syncHero(featured.id);
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.matches('.sizes input')) {
+    if (t.name === 'hero') syncHero(t.value);
+    if (t.name === 'unbox') { stopAuto(); mountUnbox(t.value); goStep(Math.max(stepIdx, 1)); }
+    if (t.name === 'split') { setSplitBox(t.value); renderSplit(); }
+    return;
+  }
   if (t.matches('.buy input')) t.value = clampQ(t.value);
   if (t.matches('[data-act="cset"]')) setQty(t.closest('.line').dataset.cid, t.value);
 });
@@ -440,8 +503,23 @@ if (hp && !reduced) {
 }
 
 /* ---------- البوكس الـ 3D ---------- */
-const box = window.JSBox ? JSBox($('#box3d'), { open: false, rx: -22, ry: -30, hint: false, count: byId('big-mood-box').pieces || 6, label: `البوكس الكبير من J'S وفيه ${byId('big-mood-box').pieces || 6} رول`, help: '. اسحب أو استخدم الأسهم عشان تلفّه، ودوس Enter عشان تفتح أو تقفل الغطا.' }) : null;
-if (box) $('#box3d').insertAdjacentHTML('beforeend', '<div class="b3-hint" dir="rtl">اسحب عشان تلفّه · دوس عشان تفتحه</div>');
+let box = null, unboxId = featured.id;
+function mountUnbox(id) {
+  const p = boxOf(id); unboxId = p.id;
+  box = mountBox($('#box3d'), p, { open: false, rx: -22, ry: -30 });
+  if (!box) return;
+  $('#box3d').insertAdjacentHTML('beforeend', '<div class="b3-hint" dir="rtl">اسحب عشان تلفّه · دوس عشان تفتحه</div>');
+  box.onInteract = () => { stopAuto(); syncLid(); };
+  $('#ubCount').textContent = `${p.pieces} رول جنب بعض.`;
+  $('#ubInside').textContent = `${nm(p)} فيه ${p.pieces} رول كلاسيك.`;
+  $('#ubPrice').textContent = fmt(p.price);
+  $('#pcPrice').textContent = fmt(p.price);
+  $('#pcSmall').textContent = `${p.pieces} رول · شامل التوصيل`;
+  const add = $('#ubAdd'); add.dataset.add = p.id; $('.tag', add).textContent = fmt(p.price);
+  $('#ubLink').href = '#' + p.slug; $('#ubLink').textContent = 'تفاصيل ' + nm(p);
+}
+$('#unboxSizes').innerHTML = sizePicker('unbox', unboxId, 'اختار البوكس اللي تفتحه');
+mountUnbox(unboxId);
 const STEPS = [{ open: false, v: [-22, -30], price: false }, { open: true, v: [-30, -24], price: false }, { open: true, v: [-68, 0], price: false }, { open: true, v: [-32, -36], price: true }];
 let autoplay = null, stepIdx = 0;
 function goStep(i) {
@@ -454,7 +532,6 @@ function goStep(i) {
 function syncLid() { if (!box) return; const o = box.isOpen(); $('#lidBtn').textContent = o ? 'اقفل الغطا' : 'افتح الغطا'; $('#lidBtn').setAttribute('aria-pressed', String(o)); }
 function stopAuto() { clearInterval(autoplay); autoplay = null; }
 if (box) {
-  box.onInteract = () => { stopAuto(); syncLid(); };
   $('#lidBtn').addEventListener('click', () => { stopAuto(); box.toggle(); syncLid(); });
   $('#spinBtn').addEventListener('click', () => { stopAuto(); box.spin(180); });
   $$('#unboxSteps li').forEach(li => li.addEventListener('click', () => { stopAuto(); goStep(Number(li.dataset.step)); }));
@@ -472,11 +549,26 @@ if (box) {
 /* ---------- قسّمها على الشلة ---------- */
 const COLORS = [['#FDF2D2', '#28110C'], ['#5E0B13', '#FDF2D2'], ['#603027', '#FDF2D2'], ['#E1ACB5', '#28110C'], ['#28110C', '#FDF2D2'], ['#F2CDD3', '#28110C'], ['#C98444', '#28110C'], ['#9C3A46', '#FDF2D2'], ['#EBD9B4', '#28110C'], ['#7A1420', '#FDF2D2'], ['#D98E9B', '#28110C'], ['#B56A31', '#FDF2D2']];
 const LETTERS = ['أ', 'ب', 'ج', 'د', 'ه', 'و', 'ز', 'ح', 'ط', 'ي', 'ك', 'ل'];
-const QUIPS = { 1: 'الـ6 ليك لوحدك؟ مش هنحكم عليك.', 2: '3 و3… قسمة عادلة.', 3: '2 لكل واحد. الكلاسيك.', 6: 'واحدة لكل واحد… اختار صح.' };
-$('#tray').innerHTML = Array.from({ length: byId('big-mood-box').pieces || 6 }, () => '<div class="r"><img src="assets/illustrations/roll-top-flat.svg" alt="" width="120" height="120"><b></b></div>').join('');
+function quip(n, pieces) {
+  if (n === 1) return `الـ${pieces} ليك لوحدك؟ مش هنحكم عليك.`;
+  if (n === pieces) return 'واحدة لكل واحد… اختار صح.';
+  if (pieces % n === 0) return pieces / n === 2 && pieces === 6 ? '2 لكل واحد. الكلاسيك.' : `${pieces / n} لكل واحد… قسمة عادلة.`;
+  return 'في ناس هتاخد زيادة… اتفقوا بقى.';
+}
+let splitId = featured.id;
+function setSplitBox(id) {
+  const p = boxOf(id), r = $('#friends'); splitId = p.id;
+  r.max = p.pieces; if (Number(r.value) > p.pieces) r.value = p.pieces; if (Number(r.value) < 1) r.value = 1;
+  $('#tray').style.gridTemplateColumns = `repeat(${p.pieces > 6 ? 4 : 3},minmax(0,1fr))`;
+  $('#tray').setAttribute('aria-label', `${p.pieces} رول متقسمين على الصحاب`);
+  $('#tray').innerHTML = Array.from({ length: p.pieces }, () => '<div class="r"><img src="assets/illustrations/roll-top-flat.svg" alt="" width="120" height="120"><b></b></div>').join('');
+  const add = $('#splitAdd'); add.dataset.add = p.id; $('.tag', add).textContent = fmt(p.price);
+}
+$('#splitSizes').innerHTML = sizePicker('split', splitId, 'البوكس اللي هتقسموه');
 $('#splitOut').insertAdjacentHTML('afterend', '<p id="splitQuip" class="quip"></p>');
+setSplitBox(splitId);
 function renderSplit() {
-  const n = Number($('#friends').value), b12 = byId('big-mood-box'), pieces = b12.pieces || 6;
+  const n = Number($('#friends').value), b12 = boxOf(splitId), pieces = b12.pieces || 6;
   const base = Math.floor(pieces / n), extra = pieces % n, owner = [];
   for (let f = 0; f < n; f++) for (let k = 0; k < base + (f < extra ? 1 : 0); k++) owner.push(f);
   $$('#tray .r').forEach((r, i) => { const f = owner[i]; $('b', r).textContent = LETTERS[f]; r.style.setProperty('--c', COLORS[f][0]); r.style.setProperty('--fg', COLORS[f][1]); r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop'); });
@@ -484,7 +576,7 @@ function renderSplit() {
   const per = b12.price / n;
   $('#perPerson').textContent = (Number.isInteger(per * 2) ? '' : '≈') + fmt(per);
   $('#perRolls').textContent = extra ? `${base}–${base + 1} رول` : `${base} رول`;
-  $('#splitQuip').textContent = QUIPS[n] || (extra ? 'في ناس هتاخد زيادة… اتفقوا بقى.' : '');
+  $('#splitQuip').textContent = quip(n, pieces);
   $('#legend').innerHTML = Array.from({ length: n }, (_, f) => `<li style="--c:${COLORS[f][0]}"><i></i>${n === 1 ? 'إنت' : 'صاحبك ' + LETTERS[f]} · ${base + (f < extra ? 1 : 0)}</li>`).join('');
 }
 $('#friends').addEventListener('input', renderSplit);
@@ -570,7 +662,7 @@ function rebounce() { if (!bounceObs) return; $$('.view.active [data-bounce]:not
 
 /* ---------- التنقل بين الصفحات ---------- */
 const VIEWS = ['home', 'rolls', 'story', 'order'];
-const ANCHORS = { faq: 'order', payment: 'order', 'checkout-area': 'order', pour: 'home', unbox: 'home', split: 'home', moods: 'home', gallery: 'home', jana: 'home', 'first-drop': 'home' };
+const ANCHORS = { boxes: 'home', faq: 'order', payment: 'order', 'checkout-area': 'order', pour: 'home', unbox: 'home', split: 'home', moods: 'home', gallery: 'home', jana: 'home', 'first-drop': 'home' };
 const TITLES = { home: "J'S — حاجة حلوة صغيرة تعدّل المود كله", rolls: "المنيو — J'S", story: "حكايتنا — J'S", order: "اطلب دلوقتي — J'S" };
 let currentView = null;
 function show(view) {
@@ -613,7 +705,7 @@ function renderSetup() {
 
 /* ---------- البداية ---------- */
 $('#year').textContent = new Date().getFullYear();
-renderMenu(); renderFounder(); renderDrop(); renderFaq(); renderInstagram(); renderAreaField(); renderGallery(); renderMoods(); renderSplit();
+renderBoxes(); renderMenu(); renderFounder(); renderDrop(); renderFaq(); renderInstagram(); renderAreaField(); renderGallery(); renderMoods(); renderSplit();
 restoreDraft(); paintDelivery(); renderCart(); renderSetup();
 route();
 }

@@ -1,7 +1,7 @@
 # J'S — The Little Treat Brand · Website
 
 A complete, static website for J'S — **Egyptian Arabic first (right-to-left)**, with light English brand touches: home, The Rolls, product pages, Our Story, and Order & FAQ.
-It includes an interactive 3D Big Mood Box, a working cart, WhatsApp ordering and the InstaPay steps.
+It includes three box sizes (3 · 6 · 12 rolls) with interactive 3D boxes, a working cart, WhatsApp ordering and the InstaPay steps.
 It's plain HTML, CSS and JavaScript, so there is no build step and nothing to install.
 
 ## Run it
@@ -14,7 +14,7 @@ Everything you need to change is in **`js/config.js`**:
 
 | Setting | What it does |
 |---|---|
-| `JS_PRODUCTS[0].price` | Big Mood Box price — **350** EGP, delivery included (`deliveryIncluded: true`) |
+| `JS_PRODUCTS[…].price` | Box prices, delivery included (`deliveryIncluded: true`): Mini Mood Box (3) **210**, Big Mood Box (6) **350**, Squad Box (12) **600** EGP |
 | `social.instagramUrl` | Paste the exact Instagram profile link. Until then the footer shows "Link coming soon". |
 | `delivery.areas` | A list of areas turns the area field into a dropdown. If it's empty, customers type their area. |
 | `delivery.eta` | Delivery time text. Only set this if you can promise it. |
@@ -44,7 +44,7 @@ No database: orders exist only as WhatsApp messages.
 index.html            all pages (switched with #home, #rolls, #big-mood-box, #story, #order)
 css/styles.css        design system + all styles
 js/config.js          ← owner settings, products, categories
-js/box3d.js           the 3D Big Mood Box (pure CSS 3D, no libraries)
+js/box3d.js           the 3D J'S box for 3, 6 or 12 rolls (pure CSS 3D, no libraries)
 js/app.js             cart, checkout, WhatsApp message, split calculator, drizzle game, routing
 assets/brand/         logo files (SVG), seal, favicon, app icons
 assets/illustrations/ cinnamon roll illustrations (SVG)

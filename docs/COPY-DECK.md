@@ -15,8 +15,11 @@ You can reuse every line here in captions, stories and ads.
 ## The offer (say it the same way everywhere)
 | English | عامية مصرية |
 |---|---|
-| The Big Mood Box — 6 Classic Cinnamon Rolls | البوكس الكبير — 6 رول كلاسيك |
-| 350 EGP, delivery included. | 350 جنيه شامل التوصيل… ولا جنيه زيادة. |
+| The Mini Mood Box — 3 Classic Cinnamon Rolls | الميني بوكس — 3 رول كلاسيك · 210 جنيه |
+| The Big Mood Box — 6 Classic Cinnamon Rolls | البوكس الكبير — 6 رول كلاسيك · 350 جنيه |
+| The Squad Box — 12 Classic Cinnamon Rolls | بوكس الشلة — 12 رول كلاسيك · 600 جنيه |
+| All prices include delivery. | كل الأسعار شاملة التوصيل… ولا جنيه زيادة. |
+| Pick your box. | اختار البوكس… على قد المود. |
 | Split the box. | قسّمها على الشلة. |
 | Order for the group | اطلب للشلة |
 

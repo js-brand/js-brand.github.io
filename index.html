@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>J'S — حاجة حلوة صغيرة تعدّل المود كله</title>
-<meta name="description" content="J'S — براند الحاجات الحلوة الصغيرة من إسكندرية. البوكس الكبير: 6 رول سينامون كلاسيك بـ 350 جنيه شامل التوصيل. اطلب على الواتساب.">
+<meta name="description" content="J'S — براند الحاجات الحلوة الصغيرة من إسكندرية. بوكسات رول سينامون كلاسيك: 3 رول بـ 210، 6 رول بـ 350، و12 رول بـ 600 جنيه — شامل التوصيل. اطلب على الواتساب.">
 <meta name="theme-color" content="#5E0B13">
-<meta property="og:title" content="J'S — البوكس الكبير · 6 رول بـ 350 جنيه شامل التوصيل">
-<meta property="og:description" content="6 رول سينامون كلاسيك · 350 جنيه شامل التوصيل في إسكندرية · اطلب على الواتساب. Little treats. Big moods.">
+<meta property="og:title" content="J'S — بوكسات 3 · 6 · 12 رول سينامون · شامل التوصيل">
+<meta property="og:description" content="3 رول بـ 210 · 6 رول بـ 350 · 12 رول بـ 600 جنيه — شامل التوصيل في إسكندرية · اطلب على الواتساب. Little treats. Big moods.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:image" content="assets/images/og-image.png">
@@ -19,9 +19,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lilita+One&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261130d">
+<link rel="stylesheet" href="css/styles.css?v=20261206a">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Bakery","name":"J'S","slogan":"Little treats. Big moods.","description":"براند الحاجات الحلوة الصغيرة. البوكس الكبير: 6 رول سينامون كلاسيك، والطلب على الواتساب.","telephone":"+201284184425","areaServed":{"@type":"City","name":"Alexandria, Egypt"},"currenciesAccepted":"EGP","makesOffer":{"@type":"Offer","name":"البوكس الكبير — 6 رول سينامون كلاسيك","price":"350","priceCurrency":"EGP"}}
+{"@context":"https://schema.org","@type":"Bakery","name":"J'S","slogan":"Little treats. Big moods.","description":"براند الحاجات الحلوة الصغيرة. بوكسات رول سينامون كلاسيك 3 و6 و12 رول، والطلب على الواتساب.","telephone":"+201284184425","areaServed":{"@type":"City","name":"Alexandria, Egypt"},"currenciesAccepted":"EGP","makesOffer":[{"@type":"Offer","name":"الميني بوكس — 3 رول سينامون كلاسيك","price":"210","priceCurrency":"EGP"},{"@type":"Offer","name":"البوكس الكبير — 6 رول سينامون كلاسيك","price":"350","priceCurrency":"EGP"},{"@type":"Offer","name":"بوكس الشلة — 12 رول سينامون كلاسيك","price":"600","priceCurrency":"EGP"}]}
 </script>
 </head>
 <body>
@@ -59,7 +59,7 @@
   <div class="band hero">
     <div class="wrap hero-grid">
       <div class="hero-copy reveal">
-        <span class="sticker cream lg pop-in">جديد ✦ البوكس الكبير</span>
+        <span class="sticker cream lg pop-in">جديد ✦ 3 أحجام للبوكس</span>
         <h1 data-bounce>حاجة حلوة صغيرة <br><span class="pk">تعدّل المود كله.</span></h1>
         <p class="kicker" lang="en" dir="ltr">LITTLE TREATS. BIG MOODS.</p>
         <p class="rotator" aria-live="off"><span>مود النهارده:</span> <span class="flip" id="rotAr">ليلة مذاكرة</span></p>
@@ -74,20 +74,36 @@
         <a class="bubble" href="#pour" aria-label="شوف الأيسينج وهو بيتصب"><img src="assets/photos/anim-pour.webp" alt="" width="414" height="414"><span>شوف الأيسينج<br><b>وهو بيسيح</b></span></a>
       </div>
       <div class="hero-buy reveal">
-        <div class="offer"><div class="ticket"><span class="num">6<small>رول</small></span><b data-price-box>350 جنيه</b><span>شامل التوصيل في إسكندرية… ولا جنيه زيادة.</span></div></div>
+        <div class="offer"><div class="ticket"><p class="of-h">اختار حجم المود <span lang="en" dir="ltr">PICK A SIZE</span></p><div id="heroSizes"></div><p class="of-n" id="heroNote">شامل التوصيل في إسكندرية… ولا جنيه زيادة.</p></div></div>
         <div class="ctas">
-          <button class="btn cream big" type="button" data-add="big-mood-box">ضيف البوكس <span class="tag" data-price-box>350 جنيه</span></button>
-          <a class="btn ghost big" href="#unbox">افتحه الأول</a>
+          <button class="btn cream big" type="button" id="heroAdd" data-add="big-mood-box">ضيف البوكس <span class="tag">350 جنيه</span></button>
+          <a class="btn ghost big" href="#boxes">قارن الأحجام</a>
         </div>
         <ul class="facts-row" aria-label="على السريع">
-          <li><b>6</b> رول</li><li><b>350</b> جنيه شامل</li><li>توصيل <b>إسكندرية</b></li><li>الطلب على <b>واتساب</b></li>
+          <li><b>3 · 6 · 12</b> رول</li><li>التوصيل <b>مشمول</b></li><li>توصيل <b>إسكندرية</b></li><li>الطلب على <b>واتساب</b></li>
         </ul>
       </div>
     </div>
     <div class="marquee ar" aria-hidden="true" dir="ltr">
-      <div class="track rev"><span>مش لازم تكون مناسبة</span><span>ممكن تبقى رولز</span><span>6 رول بـ 350 جنيه</span><span>شامل التوصيل</span><span class="en">LITTLE TREATS. BIG MOODS.</span><span>الحاجات الصغيرة تستاهل</span><span>مش لازم تكون مناسبة</span><span>ممكن تبقى رولز</span><span>6 رول بـ 350 جنيه</span><span>شامل التوصيل</span><span class="en">LITTLE TREATS. BIG MOODS.</span><span>الحاجات الصغيرة تستاهل</span></div>
+      <div class="track rev"><span>مش لازم تكون مناسبة</span><span>ممكن تبقى رولز</span><span>3 · 6 · 12 رول</span><span>شامل التوصيل</span><span class="en">LITTLE TREATS. BIG MOODS.</span><span>الحاجات الصغيرة تستاهل</span><span>مش لازم تكون مناسبة</span><span>ممكن تبقى رولز</span><span>3 · 6 · 12 رول</span><span>شامل التوصيل</span><span class="en">LITTLE TREATS. BIG MOODS.</span><span>الحاجات الصغيرة تستاهل</span></div>
     </div>
   </div>
+
+  <!-- البوكسات -->
+  <div class="band cream boxes on-light" id="boxes">
+    <div class="wrap">
+      <div class="boxes-head reveal">
+        <span class="sticker">3 أحجام · نفس الرول</span>
+        <h2 class="sec-title" data-bounce style="color:var(--bur);margin-top:16px">اختار البوكس… <span class="pk">على قد المود.</span></h2>
+        <p class="kicker dark" lang="en" dir="ltr">PICK YOUR BOX.</p>
+        <p class="lede">نفس الرول الكلاسيك في 3 أحجام. كل الأسعار شاملة التوصيل في إسكندرية… ولا جنيه زيادة.</p>
+      </div>
+      <div class="box-grid" id="boxGrid"></div>
+      <p class="box-hint" aria-hidden="true">← اسحب وشوف الأحجام التانية</p>
+    </div>
+  </div>
+
+  <div class="strip" aria-hidden="true"></div>
 
   <!-- صُب واسحب -->
   <div class="band esp pour" id="pour">
@@ -101,7 +117,7 @@
           <button type="button" role="tab" aria-selected="true" aria-controls="scrubStage" data-set="pour">الصبّة</button>
           <button type="button" role="tab" aria-selected="false" aria-controls="scrubStage" data-set="pull">السحبة</button>
         </div>
-        <div class="buyrow" style="margin-top:22px"><button class="btn cream big" type="button" data-add="big-mood-box">عايز 6 من دول</button></div>
+        <div class="buyrow" style="margin-top:22px"><a class="btn cream big" href="#boxes">عايز بوكس من دول</a></div>
       </div>
       <div class="scrub reveal" id="scrubStage" role="tabpanel">
         <div class="frames" id="frames" role="img" aria-label="أيسينج بيتصب على رول سينامون من J'S"></div>
@@ -118,18 +134,19 @@
         <span class="sticker">التوقيع بتاعنا</span>
         <h2 class="sec-title" data-bounce style="color:var(--bur);margin-top:16px">افتح البوكس… وانبسط.</h2>
         <p class="kicker dark" lang="en" dir="ltr">UNBOX THE MOOD.</p>
+        <div class="sz-row" id="unboxSizes"></div>
         <ol class="unbox-steps" id="unboxSteps">
           <li data-n="1" data-step="0" aria-current="step"><div><b>مقفول ومستنيك.</b><span>البوكس جاي مقفول بستيكر J'S.</span></div></li>
           <li data-n="2" data-step="1"><div><b>ارفع الغطا.</b><span>كاروهات من جوه… ورسالة صغيرة.</span></div></li>
-          <li data-n="3" data-step="2"><div><b>6 رول جنب بعض.</b><span>كل بوكس فيه 6 رول كلاسيك.</span></div></li>
-          <li data-n="4" data-step="3"><div><b>سعر واحد… وخلاص.</b><span><span data-price-box>350 جنيه</span> شامل التوصيل في إسكندرية.</span></div></li>
+          <li data-n="3" data-step="2"><div><b id="ubCount">6 رول جنب بعض.</b><span id="ubInside">البوكس الكبير فيه 6 رول كلاسيك.</span></div></li>
+          <li data-n="4" data-step="3"><div><b>سعر واحد… وخلاص.</b><span><span id="ubPrice">350 جنيه</span> شامل التوصيل في إسكندرية.</span></div></li>
         </ol>
-        <div class="buyrow"><button class="btn bur big" type="button" data-add="big-mood-box">ضيف البوكس <span class="tag" data-price-box>350 جنيه</span></button><a class="linkbtn" href="#big-mood-box" style="color:var(--bur)">تفاصيل البوكس</a></div>
+        <div class="buyrow"><button class="btn bur big" type="button" id="ubAdd" data-add="big-mood-box">ضيف البوكس <span class="tag">350 جنيه</span></button><a class="linkbtn" id="ubLink" href="#big-mood-box" style="color:var(--bur)">تفاصيل البوكس</a></div>
       </div>
       <div class="stage reveal">
         <div class="controls"><button class="btn cream" type="button" id="lidBtn" aria-pressed="false">افتح الغطا</button><button class="btn cream" type="button" id="spinBtn">لفّه</button></div>
         <div id="box3d" dir="ltr"></div>
-        <div class="pricecard hide" id="priceCard" aria-hidden="true"><div class="ticket"><b data-price-box>350 جنيه</b><small>6 رول · شامل التوصيل</small></div></div>
+        <div class="pricecard hide" id="priceCard" aria-hidden="true"><div class="ticket"><b id="pcPrice">350 جنيه</b><small id="pcSmall">6 رول · شامل التوصيل</small></div></div>
       </div>
     </div>
   </div>
@@ -142,7 +159,8 @@
       <div class="reveal">
         <h2 data-bounce>قسّمها على الشلة.</h2>
         <p class="kicker dark" lang="en" dir="ltr">SPLIT THE BOX.</p>
-        <p class="lede">الـ6 رول بيكفّوا الشلة. حرّك وشوف كل واحد هيدفع كام — والتوصيل محسوب خلاص.</p>
+        <p class="lede">اختار البوكس، حرّك، وشوف كل واحد هيدفع كام — والتوصيل محسوب خلاص.</p>
+        <div class="sz-row" id="splitSizes"></div>
         <div class="slider">
           <label for="friends">إنتو كام واحد؟ <span class="val" id="friendsVal">3</span></label>
           <input type="range" id="friends" dir="ltr" min="1" max="6" step="1" value="3" aria-describedby="splitOut">
@@ -151,7 +169,7 @@
           <div><b id="perPerson">≈116.67 جنيه</b><span>على الفرد</span></div>
           <div><b id="perRolls">2 رول</b><span>لكل واحد</span></div>
         </div>
-        <button class="btn bur big" type="button" data-add="big-mood-box" data-occasion-from="split">اطلب للشلة <span class="tag" data-price-box>350 جنيه</span></button>
+        <button class="btn bur big" type="button" id="splitAdd" data-add="big-mood-box" data-occasion-from="split">اطلب للشلة <span class="tag">350 جنيه</span></button>
       </div>
       <div class="reveal">
         <div class="tray" id="tray" dir="ltr" role="img" aria-label="6 رول متقسمين على الصحاب"></div>
@@ -204,17 +222,17 @@
   <div class="band esp" id="first-drop" style="overflow:hidden">
     <div class="wrap drop reveal">
       <div class="ticket blush big-ticket">
-        <div class="bt-top"><span>تذكرة لـ 6</span><span>إسكندرية</span></div>
+        <div class="bt-top"><span>تذكرة للمود</span><span>إسكندرية</span></div>
         <h2>أول دفعة</h2>
         <p class="kicker dark" lang="en" dir="ltr" style="margin:0">THE FIRST DROP</p>
         <div class="perf"></div>
-        <div class="bt-row"><img src="assets/photos/roll-hero.webp" alt="" width="110" height="146" style="border-radius:12px;border:2px solid var(--esp);object-fit:cover;height:110px"><p>البوكس الكبير<br>6 رول سينامون كلاسيك<br><span class="bt-price" data-price-box>350 جنيه</span> · شامل التوصيل</p></div>
+        <div class="bt-row"><img src="assets/photos/roll-hero.webp" alt="" width="110" height="146" style="border-radius:12px;border:2px solid var(--esp);object-fit:cover;height:110px"><p>3 · 6 · 12 رول<br>سينامون كلاسيك<br><span class="bt-price">من 210 جنيه</span> · شامل التوصيل</p></div>
       </div>
       <div class="drop-copy">
         <h3>البوكس اللي بيبدأ الحكاية.</h3>
         <p style="font-size:19px">ابعت الطلب على الواتساب، J'S تأكد معاك، والمود الحلو في الطريق.</p>
         <div id="dropFacts"></div>
-        <div class="buyrow"><a class="btn big" href="#order">اطلب أول دفعة</a><a class="btn ghost" href="#big-mood-box">شوف البوكس</a></div>
+        <div class="buyrow"><a class="btn big" href="#order">اطلب أول دفعة</a><a class="btn ghost" href="#boxes">شوف البوكسات</a></div>
       </div>
     </div>
   </div>
@@ -223,7 +241,7 @@
 <!-- ================= المنيو ================= -->
 <section class="view" data-view="rolls" aria-labelledby="rollsTitle">
   <div class="band bur pagehead">
-    <div class="wrap"><span class="sticker cream">المنيو</span><h1 id="rollsTitle" data-bounce style="margin-top:16px">بوكس واحد… ومود كبير.</h1><p class="kicker" lang="en" dir="ltr">THE ROLLS</p><p>بنبدأ ببوكس واحد مميز. اختار العدد، ابعت الطلب على الواتساب، وJ'S تكمّل معاك.</p></div>
+    <div class="wrap"><span class="sticker cream">المنيو</span><h1 id="rollsTitle" data-bounce style="margin-top:16px">بوكس على قد المود.</h1><p class="kicker" lang="en" dir="ltr">THE BOXES</p><p>نفس الرول الكلاسيك في 3 أحجام — 3 و6 و12 رول، وكلهم شامل التوصيل. اختار، ابعت الطلب على الواتساب، وJ'S تكمّل معاك.</p></div>
     <img class="seal spin" src="assets/brand/seal.svg" alt="" width="170" height="170">
   </div>
   <div class="band cream on-light"><div class="wrap" id="menuSlot"></div></div>
@@ -245,7 +263,7 @@
 <!-- ================= حكايتنا ================= -->
 <section class="view" data-view="story" aria-labelledby="storyTitle">
   <div class="band bur pagehead">
-    <div class="wrap"><span class="sticker cream">حكايتنا</span><h1 id="storyTitle" data-bounce style="margin-top:16px">إحنا مش مخبز… إحنا مود.</h1><p class="kicker" lang="en" dir="ltr">NOT A BAKERY. A MOOD.</p><p>J'S براند للحاجات الحلوة الصغيرة اللي بتعدّي اليوم — بتهزر، شيك، ومعمولة عشان تتقسم. بتبدأ ببوكس واحد وهتكبر.</p></div>
+    <div class="wrap"><span class="sticker cream">حكايتنا</span><h1 id="storyTitle" data-bounce style="margin-top:16px">إحنا مش مخبز… إحنا مود.</h1><p class="kicker" lang="en" dir="ltr">NOT A BAKERY. A MOOD.</p><p>J'S براند للحاجات الحلوة الصغيرة اللي بتعدّي اليوم — بتهزر، شيك، ومعمولة عشان تتقسم. بتبدأ بالرول الكلاسيك وهتكبر.</p></div>
     <img class="seal spin" src="assets/brand/seal.svg" alt="" width="170" height="170">
   </div>
   <div class="band cream on-light">
@@ -253,7 +271,7 @@
       <div class="reveal">
         <h2>الحاجات الصغيرة تستاهل.</h2>
         <p class="lede" style="margin-top:22px">الأيام العادية تستاهل حاجة حلوة برده. J'S موجودة للّحظات اللي في النص — سهرة مذاكرة، صاحبتك اللي محتاجة تتبسط، أو خميس كان محتاج مكسب صغير. من غير مناسبة.</p>
-        <p class="lede">بنبدأ بالرول الكلاسيك، 6 في البوكس، وناويين نكبر لحلويات وسناكس وبوكسات للمشاركة وحاجات للاحتفالات — تريت ورا التاني.</p>
+        <p class="lede">بنبدأ بالرول الكلاسيك في بوكسات 3 و6 و12، وناويين نكبر لحلويات وسناكس وبوكسات للمشاركة وحاجات للاحتفالات — تريت ورا التاني.</p>
       </div>
       <div class="reveal"><p class="ar-big ar-display">مش لازم تكون مناسبة.<br>ممكن تبقى رولز.</p></div>
     </div>
@@ -271,7 +289,7 @@
   <div class="band cream on-light">
     <div class="wrap drop reveal">
       <div class="pd-main"><img src="assets/images/box-closed.webp" alt="البوكس الكبير مقفول" loading="lazy" width="1000" height="1250" style="object-position:50% 40%"></div>
-      <div><h2 class="sec-title" style="color:var(--bur)">اللي جاي أحلى.</h2><p class="lede">بوكس صغير، طعمات جديدة، وحاجات للاحتفالات على الليستة. هتنزل في المنيو لما تبقى جاهزة للطلب — مش قبل كده.</p><div class="buyrow"><a class="btn bur big" href="#rolls">شوف المنيو</a><a class="btn big" href="#order">اطلب دلوقتي</a></div></div>
+      <div><h2 class="sec-title" style="color:var(--bur)">اللي جاي أحلى.</h2><p class="lede">طعمات جديدة وحاجات للاحتفالات على الليستة. هتنزل في المنيو لما تبقى جاهزة للطلب — مش قبل كده.</p><div class="buyrow"><a class="btn bur big" href="#rolls">شوف المنيو</a><a class="btn big" href="#order">اطلب دلوقتي</a></div></div>
     </div>
   </div>
 </section>
@@ -284,7 +302,7 @@
   </div>
   <div class="band blush" style="padding-block:36px">
     <ol class="wrap steps" aria-label="الطلب ماشي إزاي">
-      <li><b>ضيف البوكس</b><span>اختار عدد البوكسات.</span></li>
+      <li><b>اختار البوكس</b><span>3 أو 6 أو 12 رول.</span></li>
       <li><b>ابعت على الواتساب</b><span>اكتب بياناتك ودوس كمّل على الواتساب.</span></li>
       <li><b>J'S تأكد</b><span>التوفر وميعاد التوصيل.</span></li>
       <li><b>ادفع إنستاباي</b><span>حوّل وابعت السكرين… وخلاص.</span></li>
@@ -403,7 +421,7 @@
         <p style="max-width:34ch">حاجة حلوة صغيرة للأيام العادية — من إسكندرية.</p>
         <p class="ar-display" style="font-size:24px;color:var(--blush)">الحاجات الصغيرة تستاهل.</p>
       </div>
-      <div><h3>المنيو</h3><ul><li><a href="#home">الرئيسية</a></li><li><a href="#rolls">المنيو</a></li><li><a href="#big-mood-box">البوكس الكبير</a></li><li><a href="#story">حكايتنا</a></li><li><a href="#order">اطلب دلوقتي</a></li></ul></div>
+      <div><h3>المنيو</h3><ul><li><a href="#home">الرئيسية</a></li><li><a href="#rolls">المنيو</a></li><li><a href="#boxes">البوكسات</a></li><li><a href="#story">حكايتنا</a></li><li><a href="#order">اطلب دلوقتي</a></li></ul></div>
       <div><h3>مساعدة</h3><ul><li><a href="#faq">أسئلة على السريع</a></li><li><a href="#payment">الدفع إنستاباي</a></li><li><a href="#checkout-area">التوصيل في إسكندرية</a></li></ul></div>
       <div><h3>كلّمنا</h3><ul>
         <li><a href="https://wa.me/201284184425" target="_blank" rel="noopener"><span class="ico"><svg aria-hidden="true"><use href="#i-wa"/></svg></span><span>واتساب<small dir="ltr">01284184425</small></span></a></li>
@@ -425,8 +443,8 @@
 <div class="burst-layer" id="burst" aria-hidden="true"></div>
 <details class="setup" id="setup" hidden><summary id="setupSum">Owner setup</summary><div class="box" id="setupBox"></div></details>
 
-<script src="js/config.js?v=20261130d"></script>
-<script src="js/box3d.js?v=20261130d"></script>
-<script src="js/app.js?v=20261130d"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/box3d.js?v=20261206a"></script>
+<script src="js/app.js?v=20261206a"></script>
 </body>
 </html>

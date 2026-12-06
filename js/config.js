@@ -19,7 +19,7 @@ window.JS_CONFIG = {
   delivery: {
     city: "Alexandria",
     cityAr: "إسكندرية",
-    fee: null,                  // fee for items that DON'T include delivery. The Big Mood Box already includes it.
+    fee: null,                  // fee for items that DON'T include delivery. All three boxes already include it.
     areas: [],                  // e.g. ["Smouha", "Sporting"] → turns the area field into a dropdown
     eta: null,                  // بالعامية، مثلاً: "بيوصل في نفس اليوم للطلبات قبل 5 العصر" — بس لو أكيد
     pickup: null                // مثلاً: "ينفع تستلم من ..." — null = مش متاح على الموقع
@@ -54,25 +54,72 @@ window.JS_CONFIG = {
 
 /* Products. Add more objects later — the cart, menu and checkout pick them up automatically. */
 window.JS_PRODUCTS = [
+  /* البوكسات — 3 أحجام لنفس الرول الكلاسيك. كل الأسعار شاملة التوصيل في إسكندرية. */
+  {
+    id: "mini-box",
+    slug: "mini-mood-box",
+    name: "The Mini Mood Box",
+    nameAr: "الميني بوكس",
+    lid: "THE MINI MOOD BOX",
+    subtitle: "3 Classic Cinnamon Rolls",
+    subtitleAr: "3 رول سينامون كلاسيك",
+    description: "Three Classic Cinnamon Rolls. A small box for a small mood — or just for you.",
+    descriptionAr: "3 رول كلاسيك. بوكس صغير لمود صغير… أو ليك لوحدك.",
+    tagAr: "لمود صغير",
+    pieces: 3,
+    unitLabel: "box",
+    price: 210,                 // EGP — delivery in Alexandria included
+    deliveryIncluded: true,
+    image: "assets/images/box-open-angle.webp",
+    imageAlt: "The Mini Mood Box with 3 Classic Cinnamon Rolls",
+    category: "boxes",
+    availability: "available",
+    featured: false,
+    details: { inside: "3 رول سينامون كلاسيك", ingredients: null, allergens: null, size: null }
+  },
   {
     id: "big-mood-box",
     slug: "big-mood-box",
     name: "The Big Mood Box",
     nameAr: "البوكس الكبير",
+    lid: "THE BIG MOOD BOX",
     subtitle: "6 Classic Cinnamon Rolls",
     subtitleAr: "6 رول سينامون كلاسيك",
     description: "Six Classic Cinnamon Rolls in one J'S box. Made for sharing, splitting with the group chat — or not sharing at all.",
     descriptionAr: "6 رول كلاسيك في بوكس واحد. للشلة، للبيت، أو ليك لوحدك… مش هنحكم.",
+    tagAr: "التوقيع بتاعنا",
     pieces: 6,
     unitLabel: "box",
-    price: 350,                 // EGP
-    deliveryIncluded: true,     // 350 EGP is the full price, delivery in Alexandria included
+    price: 350,                 // EGP — delivery in Alexandria included
+    deliveryIncluded: true,
     image: "assets/images/box-open-angle.webp",
     imageAlt: "The Big Mood Box open, with 6 Classic Cinnamon Rolls inside",
     category: "boxes",
     availability: "available",  // "available" | "sold-out" | "coming-soon"
     featured: true,
     details: { inside: "6 رول سينامون كلاسيك", ingredients: null, allergens: null, size: null }
+  },
+  {
+    id: "squad-box",
+    slug: "squad-box",
+    name: "The Squad Box",
+    nameAr: "بوكس الشلة",
+    lid: "THE SQUAD BOX",
+    subtitle: "12 Classic Cinnamon Rolls",
+    subtitleAr: "12 رول سينامون كلاسيك",
+    description: "Twelve Classic Cinnamon Rolls for the whole group chat. Nobody fights over the last roll.",
+    descriptionAr: "12 رول كلاسيك للشلة كلها… ومحدش هيتخانق على آخر رول.",
+    tagAr: "للشلة كلها",
+    pieces: 12,
+    unitLabel: "box",
+    price: 600,                 // EGP — delivery in Alexandria included
+    deliveryIncluded: true,
+    image: "assets/images/box-open-angle.webp",
+    imageAlt: "The Squad Box with 12 Classic Cinnamon Rolls",
+    category: "boxes",
+    availability: "available",
+    featured: false,
+    details: { inside: "12 رول سينامون كلاسيك", ingredients: null, allergens: null, size: null }
   },
   {
     id: "classic-roll",
@@ -99,7 +146,6 @@ window.JS_PRODUCTS = [
 window.JS_CATEGORIES = [
   { id: "boxes", name: "The Boxes", nameAr: "البوكسات", status: "live" },
   { id: "rolls", name: "The Rolls", nameAr: "الرولز", status: "live" },
-  { id: "mini", name: "Mini Mood Box", nameAr: "ميني مود بوكس", status: "later", blurb: "A smaller box for smaller moods.", ar: "بوكس صغير لمود صغير." },
   { id: "celebration", name: "Celebration Treats", nameAr: "حاجات الاحتفالات", status: "later", blurb: "For birthdays, wins and everything in between.", ar: "لأعياد الميلاد والنجاحات وكل حاجة بينهم." },
   { id: "more", name: "More Little Treats", nameAr: "تريتس تانية", status: "later", blurb: "New desserts and snacks, when they're ready.", ar: "حلويات جديدة… لما تبقى جاهزة." }
 ];
