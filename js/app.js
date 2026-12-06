@@ -48,7 +48,7 @@ const MEDIA = {
 const photo = k => (C.photos && C.photos[k]) || MEDIA[k].src;
 const isRender = k => !!MEDIA[k].render && !(C.photos && C.photos[k]);
 MEDIA.live = { live: true, ar: 'البوكس 3D — لفّه وافتحه', alt: '' };
-const PRODUCT_SHOTS = { 'mini-box': ['live', 'hero', 'rollWide', 'forkPull'], 'big-mood-box': ['live', 'boxOpen', 'hero', 'boxTop', 'shared', 'forkPull'], 'squad-box': ['live', 'hero', 'rollPlate', 'drizzle', 'forkPull'], 'classic-roll': ['hero', 'rollWide', 'rollPlate', 'forkPull'] };
+const PRODUCT_SHOTS = { 'mini-box': ['live', 'hero', 'rollWide', 'drizzle', 'forkPull'], 'big-mood-box': ['live', 'hero', 'rollPlate', 'pour', 'forkPull'], 'squad-box': ['live', 'hero', 'rollPlate', 'drizzle', 'forkPull'], 'classic-roll': ['hero', 'rollWide', 'rollPlate', 'forkPull'] };
 const tagFor = k => MEDIA[k].live ? '' : isRender(k) ? '<span class="tagm">3D</span>' : MEDIA[k].anim ? '<span class="tagm">متحرك</span>' : '';
 const RENDER_NOTE = 'رندر 3D — بيتبدل بصورة البوكس الحقيقية';
 
@@ -270,7 +270,7 @@ function renderAreaField() {
   $('#areaField').innerHTML = `<label for="f-area">المنطقة <span class="req">مطلوب</span></label><select id="f-area" name="area" required aria-describedby="e-area"><option value="">اختار منطقتك</option>${a.map(x => `<option>${esc(x)}</option>`).join('')}</select><p class="err" id="e-area"></p>`;
 }
 function renderGallery() {
-  const keys = ['hero', 'pour', 'boxOpen', 'rollWide', 'forkPull', 'boxTop', 'drizzle', 'rollPlate', 'shared', 'icingMotion'];
+  const keys = ['hero', 'pour', 'rollWide', 'forkPull', 'drizzle', 'rollPlate', 'icingMotion'];
   $('#galleryTrack').innerHTML = keys.map(k => `<figure><div class="shot"><img src="${esc(photo(k))}" alt="${esc(MEDIA[k].alt)}" loading="lazy">${tagFor(k)}</div><figcaption dir="rtl">${esc(MEDIA[k].ar)}</figcaption></figure>`).join('');
   const track = $('#galleryTrack');
   const step = dir => { const f = $('figure', track); track.scrollBy({ left: dir * ((f ? f.offsetWidth : 300) + 20), behavior: reduced ? 'auto' : 'smooth' }); };
@@ -303,7 +303,7 @@ function totalsHtml() {
     <div class="grand"><dt>الإجمالي</dt><dd>${t.total !== null ? fmt(t.total) : TBC}</dd></div>
   </dl>${t.included && t.total !== null ? '<p class="note" style="margin-top:8px">ده السعر كله… ولا جنيه زيادة. J\'S بتأكد التوفر وميعاد التوصيل على الواتساب.</p>' : ''}`;
 }
-const emptyHtml = () => `<div class="empty"><img src="assets/images/box-closed.webp" alt="" width="150" height="188" style="border-radius:14px;border:2px solid var(--esp)"><h3>السلة فاضية… والمود واقف.</h3><p>حاجة حلوة على بُعد دوسة.</p><div class="buyrow" style="justify-content:center"><button class="btn bur" type="button" data-add="${esc(featured.id)}">ضيف ${esc(nm(featured))}</button><a class="btn cream" href="#boxes" data-close>شوف الأحجام</a></div></div>`;
+const emptyHtml = () => `<div class="empty"><img src="assets/photos/roll-hero.webp" alt="" width="150" height="188" style="border-radius:14px;border:2px solid var(--esp);object-fit:cover"><h3>السلة فاضية… والمود واقف.</h3><p>حاجة حلوة على بُعد دوسة.</p><div class="buyrow" style="justify-content:center"><button class="btn bur" type="button" data-add="${esc(featured.id)}">ضيف ${esc(nm(featured))}</button><a class="btn cream" href="#boxes" data-close>شوف الأحجام</a></div></div>`;
 function renderCart() {
   const n = itemCount(), cc = $('#cartCount');
   cc.textContent = n; cc.dataset.n = n;

@@ -70,7 +70,7 @@ window.JS_PRODUCTS = [
     unitLabel: "box",
     price: 210,                 // EGP — delivery in Alexandria included
     deliveryIncluded: true,
-    image: "assets/images/box-open-angle.webp",
+    image: "assets/photos/roll-hero.webp",
     imageAlt: "The Mini Mood Box with 3 Classic Cinnamon Rolls",
     category: "boxes",
     availability: "available",
@@ -92,7 +92,7 @@ window.JS_PRODUCTS = [
     unitLabel: "box",
     price: 350,                 // EGP — delivery in Alexandria included
     deliveryIncluded: true,
-    image: "assets/images/box-open-angle.webp",
+    image: "assets/photos/roll-hero.webp",
     imageAlt: "The Big Mood Box open, with 6 Classic Cinnamon Rolls inside",
     category: "boxes",
     availability: "available",  // "available" | "sold-out" | "coming-soon"
@@ -114,7 +114,7 @@ window.JS_PRODUCTS = [
     unitLabel: "box",
     price: 600,                 // EGP — delivery in Alexandria included
     deliveryIncluded: true,
-    image: "assets/images/box-open-angle.webp",
+    image: "assets/photos/roll-hero.webp",
     imageAlt: "The Squad Box with 12 Classic Cinnamon Rolls",
     category: "boxes",
     availability: "available",
