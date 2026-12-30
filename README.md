@@ -29,6 +29,21 @@ Everything you need to change is in **`js/config.js`**:
 To add a product, copy a product object in `JS_PRODUCTS`.
 The menu, cart, checkout and WhatsApp message pick it up automatically.
 
+## المنتجات الجديدة (ديسمبر 2026)
+| عايزة إيه | فين في `js/config.js` |
+|---|---|
+| سعر السوشي أو الدببة | `price` جوه `cinnamon-sushi` / `cinnamon-bears`. لو السعر شامل التوصيل خلي `deliveryIncluded: true` |
+| خلص أو وقف | `availability: "sold-out"` |
+| عدد القطع | `details.inside` (النص اللي بيظهر) |
+| ميعاد اختفاء هيرو الكريسماس | `season.until` |
+| تعليمات الرول النيّة | `bake.storage` · `bake.oven` · `bake.proof` · `bake.minQty` · `bake.leadDays` · `bake.sizes` |
+| الباندلز | `bundles` |
+| جوجل أناليتكس / ميتا بيكسل | `analytics.ga4` · `analytics.metaPixel` |
+
+بعد أي تعديل غيّري الرقم في `version.json` وفي `JS_BUILD` و`?v=` جوه `index.html` لنفس القيمة، عشان الزباين يشوفوا النسخة الجديدة.
+الصور في `assets/drops/`، وحركة فتح البوكس في `assets/drops/seq/`. كود الأقسام الجديدة في `js/drops.js` و`css/drops.css`.
+الصفحات `/cinnamon-sushi/` و`/cinnamon-bears/` و`/bake-at-home/` معمولة لجوجل ولمشاركة اللينك على الواتساب.
+
 ## How ordering works (honest by design)
 1. The customer adds boxes. The cart is saved in their browser.
 2. They fill in their name, phone, Alexandria area and address. Mood, gift and notes are optional. All required fields are validated.

@@ -13,9 +13,28 @@ window.JS_CONFIG = {
   contact: { whatsappIntl: "201284184425", whatsappDisplay: "01284184425" },
   payment: { method: "InstaPay", instapayAlias: "01284184425" },
   social: {
-    instagramHandle: "j's",
-    instagramUrl: null          // e.g. "https://www.instagram.com/<exact-handle>/" — only once confirmed
+    instagramHandle: "@js__brand",
+    instagramUrl: "https://www.instagram.com/js__brand"   // نفس اللينك اللي في صفحة /links
   },
+  /* الموسم — هيرو الكريسماس بيظهر لحد التاريخ ده وبعدين بيختفي لوحده (الموقع بيرجع زي ما كان). null = يفضل ظاهر */
+  season: { product: "cinnamon-sushi", until: "2027-01-08T00:00:00+02:00" },
+  /* اخبز في البيت — اكتبي المعلومة هنا لما تتأكد. طول ما هي null الموقع بيقول «J'S بتبعتها مع الطلب» */
+  bake: {
+    sizes: [],                  // مثال: ["رول ميني", "رول كلاسيك"] → بتظهر كاختيارات في الفورم
+    minQty: null,               // أقل عدد رولز في الطلب الخاص
+    leadDays: null,             // محتاجين كام يوم قبل ميعاد التسليم
+    storage: null,              // التخزين: تلاجة/فريزر ولمدة قد إيه
+    oven: null,                 // درجة الحرارة والوقت
+    proof: null                 // محتاجة تخمّر قبل الفرن ولا لأ
+  },
+  /* ناس بتشتريهم مع بعض — ضغطة واحدة بتضيف الاتنين. من غير خصم غير لو كتبتيه */
+  bundles: [
+    { id: "gift", title: "هدية جاهزة", items: ["cinnamon-sushi", "cinnamon-bears"], line: "سوشي للكريسماس… ودببة تضحّكهم." },
+    { id: "study", title: "ليلة المذاكرة", items: ["big-mood-box", "cinnamon-bears"], line: "الكلاسيك للشلة، والدب القافش للي عنده امتحان." },
+    { id: "night", title: "سهرة الشلة", items: ["squad-box", "cinnamon-sushi"], line: "12 رول للكل… والتشوبستيكس للي بيتخانق." }
+  ],
+  /* التتبع — حطّي الأرقام لما يبقى عندك حسابات. null = مفيش أي كود تتبع بيتحمّل */
+  analytics: { ga4: null, metaPixel: null },
   delivery: {
     city: "Alexandria",
     cityAr: "إسكندرية",
@@ -54,6 +73,92 @@ window.JS_CONFIG = {
 
 /* Products. Add more objects later — the cart, menu and checkout pick them up automatically. */
 window.JS_PRODUCTS = [
+  /* ================= الجديد =================
+     price: null = الموقع بيقول «السعر بيتأكد على الواتساب» ومش بيخترع رقم.
+     أول ما تكتبي السعر هنا بيظهر في كل حتة لوحده (الكارت، الصفحة، السلة، رسالة الواتساب). */
+  {
+    id: "cinnamon-sushi",
+    slug: "cinnamon-sushi",
+    name: "J'S Cinnamon Sushi",
+    nameAr: "سينامون سوشي",
+    subtitle: "Christmas Box",
+    subtitleAr: "ميني رولز + تشوبستيكس + كوباية أيسينج",
+    description: "Mini cinnamon rolls you eat with branded chopsticks and dip in cream cheese icing.",
+    descriptionAr: "ميني رولز سينامون بتتاكل بالتشوبستيكس، وبتتغمس في كوباية أيسينج كريم تشيز. شكلها سوشي… وطعمها J'S.",
+    tagAr: "إصدار الكريسماس",
+    pieces: null,               // عدد الرولز في البوكس — اكتبيه لما يتأكد
+    unitLabel: "box",
+    price: null,
+    deliveryIncluded: false,    // خليها true لو السعر شامل التوصيل
+    image: "assets/drops/sushi-open.webp",
+    imageAlt: "بوكس سينامون سوشي مفتوح وفيه ميني رولز وتشوبستيكس وأيسينج",
+    thumb: "assets/drops/thumb-sushi.webp",
+    category: "drops",
+    availability: "available",  // "available" | "sold-out" | "coming-soon"
+    confirm: true,              // التوفر والسعر بيتأكدوا على الواتساب
+    featured: false,
+    option: { label: "يتكتب إيه على التاج؟", hint: "مثال: To: Mariam — From: Nour", placeholder: "To / From", key: "التاج" },
+    pairs: ["cinnamon-bears", "big-mood-box"],
+    gallery: [
+      { src: "assets/drops/sushi-lift.webp", ar: "الغمسة", alt: "تشوبستيكس بترفع رول متغطية أيسينج فوق كوباية الدِب", render: true },
+      { src: "assets/drops/sushi-open.webp", ar: "البوكس مفتوح", alt: "بوكس سينامون سوشي مفتوح", render: true, contain: true },
+      { src: "assets/drops/sushi-closed.webp", ar: "البوكس مقفول بالسليف", alt: "بوكس سينامون سوشي مقفول بسليف الكريسماس", render: true, contain: true },
+      { src: "assets/drops/sushi-top.webp", ar: "من فوق", alt: "الرولز والتشوبستيكس والأيسينج من فوق", render: true, contain: true }
+    ],
+    details: { inside: "ميني رولز سينامون، تشوبستيكس J'S، وكوباية أيسينج كريم تشيز", ingredients: null, allergens: null, size: null }
+  },
+  {
+    id: "cinnamon-bears",
+    slug: "cinnamon-bears",
+    name: "J'S Cinnamon Bears",
+    nameAr: "الدببة",
+    subtitle: "4 moods. 1 box.",
+    subtitleAr: "رول سينامون… بوش ورجلين",
+    description: "Fresh cinnamon rolls with a face and little cocoa feet. Every bear is a mood.",
+    descriptionAr: "رول سينامون بوش ورجلين صغيرين. واحد مبسوط، واحد بيدلّع، واحد قافش، وواحد مالوش مود… إنت مين فيهم؟",
+    tagAr: "جديد",
+    pieces: null,               // عدد الدببة في البوكس (4 أو 6) — اكتبيه لما يتأكد
+    unitLabel: "box",
+    price: null,
+    deliveryIncluded: false,
+    image: "assets/drops/bears-real.webp",
+    imageAlt: "أربع دببة سينامون من J'S، كل واحد بمود",
+    thumb: "assets/drops/thumb-bears.webp",
+    category: "drops",
+    availability: "available",
+    confirm: true,
+    featured: false,
+    option: { label: "عايز مود معين؟", hint: "اكتب المود وJ'S هتأكد لو متاح.", placeholder: "مثال: كلهم قافشين", key: "مود الدببة" },
+    pairs: ["big-mood-box", "cinnamon-sushi"],
+    gallery: [
+      { src: "assets/drops/bears-real.webp", ar: "الدببة الحقيقية", alt: "صورة حقيقية لأربع دببة سينامون من J'S" },
+      { src: "assets/drops/bears-box.webp", ar: "البوكس بالودان", alt: "بوكس الدببة بشباك شفاف وودان", render: true, contain: true },
+      { src: "assets/drops/bears-kiss.webp", ar: "اللي بيدلّع", alt: "دب سينامون بيبعت بوسة" },
+      { src: "assets/drops/bears-grumpy.webp", ar: "القافش", alt: "دب سينامون قافش" }
+    ],
+    details: { inside: "رول سينامون على شكل دببة", ingredients: null, allergens: null, size: null }
+  },
+  {
+    id: "bake-at-home",
+    slug: "bake-at-home",
+    name: "J'S Bake-at-Home",
+    nameAr: "اخبزها في بيتك",
+    subtitle: "Raw cinnamon rolls · special order",
+    subtitleAr: "رول سينامون نَيّة… الفرن عليك",
+    description: "Raw, unbaked cinnamon rolls, made to order. You bake them, your kitchen smells like J'S.",
+    descriptionAr: "رول سينامون نَيّة بطلب خاص. تدخل الفرن عندك، وتطلع سخنة وقت ما تحب.",
+    tagAr: "طلب خاص",
+    pieces: null,
+    unitLabel: "box",
+    price: null,
+    deliveryIncluded: false,
+    image: "assets/drops/bake-open.webp",
+    imageAlt: "بوكس اخبزها في بيتك وفيه رول سينامون نَيّة",
+    category: "bake",
+    availability: "special-order",   // مش بيدخل السلة — بيروح لفورم الطلب الخاص
+    featured: false,
+    details: { inside: "رول سينامون نَيّة", ingredients: null, allergens: null, size: null }
+  },
   /* البوكسات — 3 أحجام لنفس الرول الكلاسيك. كل الأسعار شاملة التوصيل في إسكندرية. */
   {
     id: "mini-box",
@@ -144,6 +249,8 @@ window.JS_PRODUCTS = [
 ];
 
 window.JS_CATEGORIES = [
+  { id: "drops", name: "New Drops", nameAr: "الجديد", status: "live" },
+  { id: "bake", name: "Bake at Home", nameAr: "اخبزها في بيتك", status: "live" },
   { id: "boxes", name: "The Boxes", nameAr: "البوكسات", status: "live" },
   { id: "rolls", name: "The Rolls", nameAr: "الرولز", status: "live" },
   { id: "celebration", name: "Celebration Treats", nameAr: "حاجات الاحتفالات", status: "later", blurb: "For birthdays, wins and everything in between.", ar: "لأعياد الميلاد والنجاحات وكل حاجة بينهم." },

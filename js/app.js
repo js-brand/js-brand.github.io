@@ -48,7 +48,13 @@ const MEDIA = {
 const photo = k => (C.photos && C.photos[k]) || MEDIA[k].src;
 const isRender = k => !!MEDIA[k].render && !(C.photos && C.photos[k]);
 MEDIA.live = { live: true, ar: 'البوكس 3D — لفّه وافتحه', alt: '' };
+P.forEach(p => (p.gallery || []).forEach((g, i) => { MEDIA[p.id + '-' + i] = g; }));
 const PRODUCT_SHOTS = { 'mini-box': ['live', 'hero', 'rollWide', 'drizzle', 'forkPull'], 'big-mood-box': ['live', 'hero', 'rollPlate', 'pour', 'forkPull'], 'squad-box': ['live', 'hero', 'rollPlate', 'drizzle', 'forkPull'], 'classic-roll': ['hero', 'rollWide', 'rollPlate', 'forkPull'] };
+P.forEach(p => { if (p.gallery) PRODUCT_SHOTS[p.id] = p.gallery.map((g, i) => p.id + '-' + i); });
+const fitCls = k => MEDIA[k] && MEDIA[k].contain ? ' class="contain"' : '';
+const isSpecial = p => p.availability === 'special-order';
+/* التتبع: كل حدث بيتبعت لـ dataLayer وGA4 وMeta لو متفعلين في config.js */
+const track = (name, data = {}) => { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: name }, data)); if (window.gtag) gtag('event', name, data); const M = { view_item: 'ViewContent', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', generate_lead: 'Lead', whatsapp_order_opened: 'Contact' }[name]; if (window.fbq && M) fbq('track', M, isNum(data.value) ? { value: data.value, currency: 'EGP', content_ids: data.ids } : { content_ids: data.ids }); } catch (e) {} };
 const tagFor = k => MEDIA[k].live ? '' : isRender(k) ? '<span class="tagm">3D</span>' : MEDIA[k].anim ? '<span class="tagm">متحرك</span>' : '';
 const RENDER_NOTE = 'رندر 3D — بيتبدل بصورة البوكس الحقيقية';
 
@@ -58,15 +64,16 @@ let groupSize = null;
 function sanitize(raw) {
   if (!Array.isArray(raw)) return [];
   const out = [];
-  for (const it of raw) { const p = byId(it && it.id), q = Math.floor(Number(it && it.qty)); if (canBuy(p) && q >= 1 && !out.find(o => o.id === p.id)) out.push({ id: p.id, qty: Math.min(q, MAX) }); }
+  for (const it of raw) { const p = byId(it && it.id), q = Math.floor(Number(it && it.qty)); if (canBuy(p) && q >= 1 && !out.find(o => o.id === p.id)) { const o = { id: p.id, qty: Math.min(q, MAX) }; if (typeof it.opt === 'string' && it.opt.trim()) o.opt = it.opt.trim().slice(0, 80); out.push(o); }; }
   return out;
 }
 const clampQ = v => { const n = Math.floor(Number(v)); return isFinite(n) ? Math.min(MAX, Math.max(1, n)) : 1; };
 function save() { store.set('js-cart-v2', cart); renderCart(); }
-function addItem(id, qty = 1) {
+function addItem(id, qty = 1, opt = '') {
   const p = byId(id); if (!canBuy(p)) return 0;
   const line = cart.find(l => l.id === id), before = line ? line.qty : 0;
   if (line) line.qty = Math.min(MAX, line.qty + clampQ(qty)); else cart.push({ id, qty: clampQ(qty) });
+  if (opt) cart.find(l => l.id === id).opt = String(opt).trim().slice(0, 80);
   save(); return cart.find(l => l.id === id).qty - before;
 }
 function setQty(id, q) { const l = cart.find(x => x.id === id); if (l) { l.qty = clampQ(q); save(); } }
@@ -76,7 +83,7 @@ function totals() {
   let sum = 0, priced = true, allIncl = cart.length > 0;
   for (const l of cart) { const p = byId(l.id); if (isNum(p.price)) sum += p.price * l.qty; else priced = false; if (!p.deliveryIncluded) allIncl = false; }
   const fee = allIncl ? 0 : (isNum(C.delivery.fee) ? C.delivery.fee : null);
-  return { subtotal: priced ? sum : null, included: allIncl, fee, total: priced && fee !== null ? sum + fee : null };
+  return { known: sum, subtotal: priced ? sum : null, included: allIncl, fee, total: priced && fee !== null ? sum + fee : null };
 }
 const priceLabel = p => isNum(p.price) ? fmt(p.price) : 'السعر بيتأكد على الواتساب';
 const unitPrice = p => isNum(p.price) && p.pieces > 1 ? fmt(p.price / p.pieces) + ' للرول' : '';
@@ -85,14 +92,16 @@ $$('[data-price-box]').forEach(el => { const b = byId('big-mood-box'); if (b && 
 
 function buyBlock(p, ctx) {
   const badges = [];
-  badges.push(canBuy(p) ? '<li class="ok">متاح للطلب</li>' : `<li class="soon">${p.availability === 'sold-out' ? 'خلص حاليًا' : 'قريب'}</li>`);
+  badges.push(canBuy(p) ? (p.confirm ? '<li class="ask">اطلبه دلوقتي… والتوفر بيتأكد على الواتساب</li>' : '<li class="ok">متاح للطلب</li>') : isSpecial(p) ? '<li class="ask">طلب خاص</li>' : `<li class="soon">${p.availability === 'sold-out' ? 'خلص حاليًا' : 'قريب'}</li>`);
   if (p.deliveryIncluded) badges.push('<li>التوصيل مشمول</li>');
   badges.push(`<li>${esc(cityAr)}</li>`);
   const price = `<span class="price${isNum(p.price) ? '' : ' tbc'}">${esc(priceLabel(p))}${isNum(p.price) && p.deliveryIncluded ? '<small>شامل</small>' : ''}</span>`;
+  if (isSpecial(p)) return `<div class="buy"><div class="pricerow"><span class="price tbc">السعر حسب الطلب — J'S بتبعتلك عرض سعر</span></div><ul class="badges">${badges.join('')}</ul><div class="buyrow"><a class="btn bur big" href="#bake-form">ابعت طلب خاص</a></div></div>`;
   if (!canBuy(p)) return `<div class="buy"><div class="pricerow">${price}</div><ul class="badges">${badges.join('')}</ul><p class="note">لسه مش متاح للطلب.</p></div>`;
   return `<div class="buy" data-pid="${esc(p.id)}">
     <div class="pricerow">${price}</div>
     <ul class="badges">${badges.join('')}</ul>
+    ${p.option && ctx === 'pd' ? `<div class="field optf"><label for="opt-${esc(p.id)}">${esc(p.option.label)} <span class="opt">(اختياري)</span></label><input id="opt-${esc(p.id)}" data-opt maxlength="80" placeholder="${esc(p.option.placeholder)}"><p class="hint">${esc(p.option.hint)}</p></div>` : ''}
     <div class="buyrow">
       <div class="qty" role="group" aria-label="العدد" dir="ltr">
         <button type="button" data-act="dec" aria-label="قلّل">−</button>
@@ -107,8 +116,8 @@ function buyBlock(p, ctx) {
 /* ---------- الصفحات ---------- */
 function renderMenu() {
   const live = P.filter(p => CATS.find(c => c.id === p.category && c.status === 'live'));
-  const order = p => p.category === 'boxes' ? p.pieces : 99;
-  live.sort((a, b) => (canBuy(b) - canBuy(a)) || (order(a) - order(b)));
+  const order = p => p.category === 'boxes' ? p.pieces : p.category === 'drops' ? 50 : isSpecial(p) ? 80 : 99;
+  live.sort((a, b) => (order(a) - order(b)));
   $('#menuSlot').innerHTML = live.map(p => {
     if (p.category === 'boxes') return `<article class="menu-card reveal${canBuy(p) ? '' : ' soon'}${p.featured ? ' star' : ''}">
       <div class="pic pic3d"><div class="mini3d" data-box3d="${esc(p.id)}" dir="ltr"></div>${p.tagAr ? `<span class="sticker${p.featured ? '' : ' cream'}">${esc(p.tagAr)}</span>` : ''}<span class="cnt" aria-hidden="true"><b>${p.pieces}</b>رول</span></div>
@@ -121,8 +130,8 @@ function renderMenu() {
         <p style="margin-top:14px"><a href="#${esc(p.slug)}" style="font-weight:700;color:var(--bur)">التفاصيل</a></p>
       </div></article>`;
     const shot = p.id === 'classic-roll' ? 'rollWide' : (PRODUCT_SHOTS[p.id] || [])[0];
-    return `<article class="menu-card reveal${canBuy(p) ? '' : ' soon'}">
-      <div class="pic"><img src="${esc(shot ? photo(shot) : p.image)}" alt="${esc(shot ? MEDIA[shot].alt : nm(p))}" loading="lazy">${p.featured ? '<span class="sticker cream">التوقيع بتاعنا</span>' : canBuy(p) ? '' : '<span class="sticker bur">قريب</span>'}${shot && isRender(shot) ? `<span class="ph">${RENDER_NOTE}</span>` : ''}</div>
+    return `<article class="menu-card reveal${canBuy(p) || isSpecial(p) ? '' : ' soon'}">
+      <div class="pic${isSpecial(p) ? ' pic-contain' : ''}"><img src="${esc(shot ? photo(shot) : p.image)}" alt="${esc(shot ? MEDIA[shot].alt : nm(p))}" loading="lazy"${fitCls(shot)}>${p.featured ? '<span class="sticker cream">التوقيع بتاعنا</span>' : (canBuy(p) || isSpecial(p)) ? (p.tagAr ? `<span class="sticker">${esc(p.tagAr)}</span>` : '') : '<span class="sticker bur">قريب</span>'}${shot && isRender(shot) ? `<span class="ph">${RENDER_NOTE}</span>` : ''}</div>
       <div class="body">
         <h2><a href="#${esc(p.slug)}">${esc(nm(p))}</a></h2>
         <p class="en-name" lang="en" dir="ltr">${esc(p.name)}</p>
@@ -146,7 +155,7 @@ function renderDetail(p) {
       ${shots.length > 1 ? `<div class="thumbs">${shots.map((k, i) => `<button type="button" class="thumb${MEDIA[k].live ? ' t3d' : ''}" data-shot="${k}" aria-pressed="${i === 0}" aria-label="اعرض ${esc(MEDIA[k].ar)}">${MEDIA[k].live ? `<span>3D</span><small>${p.pieces} رول</small>` : `<img src="${esc(photo(k))}" alt="" loading="lazy">`}</button>`).join('')}</div>` : ''}
     </div>
     <div class="pd-sticky">
-      ${p.featured ? '<span class="sticker">التوقيع بتاعنا</span>' : ''}
+      ${p.featured ? '<span class="sticker">التوقيع بتاعنا</span>' : p.gallery && p.tagAr ? `<span class="sticker">${esc(p.tagAr)}</span>` : ''}
       <h1>${esc(nm(p))}</h1>
       <p class="en-name" lang="en" dir="ltr">${esc(p.name)}</p>
       <p class="sub" style="font-weight:700;color:var(--coffee);margin:0 0 8px">${esc(sub(p))}</p>
@@ -161,14 +170,16 @@ function renderDetail(p) {
         <li><b>التوصيل</b><span data-delivery-text></span></li>
         <li><b>الدفع</b><span>إنستاباي، بعد ما J'S تأكد طلبك.</span></li>
       </ul>
-      ${p.category !== 'boxes' && BOXES.length ? '<p style="margin-top:18px"><a class="btn bur" href="#boxes">خدها في بوكس</a></p>' : ''}
+      ${p.category === 'rolls' && BOXES.length ? '<p style="margin-top:18px"><a class="btn bur" href="#boxes">خدها في بوكس</a></p>' : ''}
     </div>
   </div>`;
+  $('#detailSlot').insertAdjacentHTML('beforeend', pairsHtml(p));
+  track('view_item', { ids: [p.id], item_name: p.name, value: isNum(p.price) ? p.price : undefined });
   const showShot = k => {
     const m = $('#pdMain');
     if (!k) { m.innerHTML = `<img src="${esc(p.image)}" alt="${esc(nm(p))}">`; return; }
     if (MEDIA[k].live) { m.innerHTML = '<div class="pd3d" dir="ltr"></div><div class="b3-hint" dir="rtl">اسحب عشان تلفّه · دوس عشان تفتحه</div>'; mountBox($('.pd3d', m), p, { open: true, rx: -34, ry: -28, fitW: 820 }); return; }
-    m.innerHTML = `<img src="${esc(photo(k))}" alt="${esc(MEDIA[k].alt)}">${isRender(k) ? `<span class="ph">${RENDER_NOTE}</span>` : ''}`;
+    m.innerHTML = `<img src="${esc(photo(k))}" alt="${esc(MEDIA[k].alt)}"${fitCls(k)}>${isRender(k) ? `<span class="ph">${RENDER_NOTE}</span>` : ''}`;
   };
   showShot(main);
   $$('#detailSlot .thumb').forEach(t => t.addEventListener('click', () => {
@@ -178,6 +189,10 @@ function renderDetail(p) {
   document.title = nm(p) + " — J'S";
   paintDelivery();
 }
+/* مع بعض أحلى — ترشيحات في صفحة المنتج والسلة */
+const pairsOf = p => (p.pairs || (p.category === 'boxes' ? ['cinnamon-bears', 'cinnamon-sushi'] : [])).map(byId).filter(canBuy);
+const pairCard = p => `<li class="pair"><a class="pair-pic" href="#${esc(p.slug)}" tabindex="-1" aria-hidden="true"><img src="${esc(p.thumb || photo('hero'))}" alt="" loading="lazy" width="120" height="120"></a><div><a class="pair-n" href="#${esc(p.slug)}">${esc(nm(p))}</a><span>${esc(sub(p))}</span><b>${esc(priceLabel(p))}</b></div><button type="button" class="btn cream" data-add="${esc(p.id)}" aria-label="ضيف ${esc(nm(p))}">ضيف +</button></li>`;
+function pairsHtml(p) { const L = pairsOf(p); return L.length ? `<section class="pairs" aria-labelledby="pairsT"><h2 id="pairsT">كمّل المود.</h2><ul>${L.map(pairCard).join('')}</ul></section>` : ''; }
 function renderBoxes() {
   const g = $('#boxGrid'); if (!g) return;
   g.innerHTML = BOXES.map(b => `<article class="size-card reveal${b.featured ? ' star' : ''}">
@@ -235,7 +250,7 @@ function deliveryText() {
   const d = C.delivery, parts = [];
   const incl = BOXES.length && BOXES.every(b => b.deliveryIncluded && isNum(b.price));
   parts.push('التوصيل متاح في ' + cityAr + (d.areas.length ? ' — ' + d.areas.join('، ') : '') + '.');
-  if (incl) parts.push(BOXES.length > 1 ? 'وداخل في سعر كل البوكسات.' : `وداخل في سعر ${nm(BOXES[0])} (${fmt(BOXES[0].price)}).`);
+  if (incl) parts.push(BOXES.length > 1 ? 'وداخل في سعر بوكسات الكلاسيك.' : `وداخل في سعر ${nm(BOXES[0])} (${fmt(BOXES[0].price)}).`);
   else parts.push(isNum(d.fee) ? 'مصاريف التوصيل: ' + fmt(d.fee) + '.' : 'مصاريف التوصيل بتتأكد على الواتساب.');
   parts.push(d.eta ? d.eta + '.' : 'J\'S بتأكد التوفر وميعاد التوصيل على الواتساب.');
   return parts.join(' ');
@@ -256,6 +271,9 @@ function renderFaq() {
     ['إزاي أتنزل على البيدج؟', `اطلب البوكس وعلّم على <b>عايزين نتنزل على البيدج</b> في الفورم، صوّروا اللحظة وابعتوها لـ J'S على الواتساب — وهننزلكم مع كوميونتي <b lang="en" dir="ltr">${esc((C.community && C.community.name) || "Little Treats with J'S")}</b> ونعملكم منشن.`],
     ['ينفع أبعته هدية؟', 'أكيد — علّم على <b>هدية لحد تاني؟</b> في الفورم واكتب اسمه ورقمه. J\'S هتأكد التفاصيل معاك على الواتساب.'],
     ['فيه رول لوحدها؟', canBuy(single) ? `أيوه — ${esc(nm(single))} بـ ${esc(priceLabel(single))}.` : `لسه. أصغر حاجة دلوقتي ${esc(nm(BOXES[0] || box))} (${(BOXES[0] || box).pieces} رول).`],
+    ['إيه هو السينامون سوشي؟', 'ميني رولز سينامون بتتاكل بالتشوبستيكس وبتتغمس في كوباية أيسينج كريم تشيز. إصدار الكريسماس. <a href="#cinnamon-sushi">شوف التفاصيل</a>.'],
+    ['والدببة؟', 'رول سينامون بوش ورجلين، كل واحد بمود. موجودين طول السنة مش للكريسماس بس. <a href="#cinnamon-bears">شوف الدببة</a>.'],
+    ['الرول النيّة بتتطلب إزاي؟', 'دي طلب خاص مش بتدخل السلة: ابعت العدد والميعاد من <a href="#bake-form">فورم الطلب الخاص</a> وJ\'S بترد بعرض سعر وتعليمات الخَبز. لازم تتخبز قبل ما تتاكل.'],
     ['المكونات والحساسية؟', box.details.allergens ? esc(box.details.allergens) : 'التفاصيل هتتكتب هنا قريب. لو عندك حساسية، اسأل J\'S على الواتساب قبل ما تطلب واكتبها في الملاحظات.'],
     ['ينفع أستلم بنفسي؟', d.pickup ? esc(d.pickup) : 'اسأل J\'S على الواتساب — الموقع بياخد طلبات توصيل بس دلوقتي.']
   ];
@@ -288,30 +306,34 @@ function linesHtml() {
   return `<ul class="lines">${cart.map(l => {
     const p = byId(l.id);
     return `<li class="line" data-cid="${esc(p.id)}">
-      <div class="lp"><img src="${esc(photo('hero'))}" alt="">${p.category === 'boxes' ? `<span class="lpn">${p.pieces}</span>` : ''}</div>
-      <div><div class="ln">${esc(nm(p))}</div><div class="lu">${esc(sub(p))} · ${isNum(p.price) ? fmt(p.price) + ' لل' + unitAr(p) : 'السعر بيتأكد على الواتساب'}</div>
+      <div class="lp"><img src="${esc(p.thumb || photo('hero'))}" alt="">${p.category === 'boxes' ? `<span class="lpn">${p.pieces}</span>` : ''}</div>
+      <div><div class="ln">${esc(nm(p))}</div><div class="lu">${esc(sub(p))} · ${isNum(p.price) ? fmt(p.price) + ' لل' + unitAr(p) : 'السعر بيتأكد على الواتساب'}${l.opt && p.option ? `<br>${esc(p.option.key)}: ${esc(l.opt)}` : ''}</div>
         <div class="lc"><div class="qty sm" role="group" aria-label="عدد ${esc(nm(p))}" dir="ltr"><button type="button" data-act="cdec" aria-label="قلّل">−</button><input type="number" inputmode="numeric" min="1" max="${MAX}" value="${l.qty}" data-act="cset" aria-label="عدد ${esc(nm(p))}"><button type="button" data-act="cinc" aria-label="زوّد">+</button></div><button type="button" class="rm" data-act="cremove">شيل</button></div></div>
       ${isNum(p.price) ? `<div class="lt">${fmt(p.price * l.qty)}</div>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 function totalsHtml() {
-  const t = totals(), rolls = cart.reduce((s, l) => s + l.qty * (byId(l.id).pieces || 1), 0);
+  const t = totals(), rolls = cart.reduce((s, l) => s + l.qty * (byId(l.id).pieces || 0), 0), partial = t.subtotal === null && t.known > 0;
   return `<dl class="totals">
-    <div><dt>عدد الرولز</dt><dd>${rolls}</dd></div>
-    <div><dt>المجموع</dt><dd>${t.subtotal !== null ? fmt(t.subtotal) : TBC}</dd></div>
+    ${rolls ? `<div><dt>عدد الرولز الكلاسيك</dt><dd>${rolls}</dd></div>` : ''}
+    <div><dt>المجموع</dt><dd>${t.subtotal !== null ? fmt(t.subtotal) : partial ? fmt(t.known) + ' + الجديد' : TBC}</dd></div>
     <div><dt>التوصيل (${esc(cityAr)})</dt><dd class="${t.included ? 'incl' : ''}">${t.included ? 'مشمول' : t.fee !== null ? fmt(t.fee) : TBC}</dd></div>
     <div class="grand"><dt>الإجمالي</dt><dd>${t.total !== null ? fmt(t.total) : TBC}</dd></div>
-  </dl>${t.included && t.total !== null ? '<p class="note" style="margin-top:8px">ده السعر كله… ولا جنيه زيادة. J\'S بتأكد التوفر وميعاد التوصيل على الواتساب.</p>' : ''}`;
+  </dl>${t.included && t.total !== null ? '<p class="note" style="margin-top:8px">ده السعر كله… ولا جنيه زيادة. J\'S بتأكد التوفر وميعاد التوصيل على الواتساب.</p>' : t.subtotal === null ? '<p class="note" style="margin-top:8px">في حاجة جديدة في طلبك سعرها بيتأكد على الواتساب. J\'S هتبعتلك الإجمالي النهائي قبل ما تدفع أي حاجة.</p>' : ''}`;
 }
 const emptyHtml = () => `<div class="empty"><img src="assets/photos/roll-hero.webp" alt="" width="150" height="188" style="border-radius:14px;border:2px solid var(--esp);object-fit:cover"><h3>السلة فاضية… والمود واقف.</h3><p>حاجة حلوة على بُعد دوسة.</p><div class="buyrow" style="justify-content:center"><button class="btn bur" type="button" data-add="${esc(featured.id)}">ضيف ${esc(nm(featured))}</button><a class="btn cream" href="#boxes" data-close>شوف الأحجام</a></div></div>`;
+/* البار بتاع الموبايل بيبيع المنتج اللي الزبون واقف عليه */
+let barP = featured;
+function paintBar() { const n = itemCount(); $('#mbar p').innerHTML = `<b>${esc(nm(barP))}</b><br><span>${esc(priceLabel(barP))}</span>${isNum(barP.price) && barP.deliveryIncluded ? ' · شامل التوصيل' : ''}`; $('#mbarBtn').textContent = n ? `كمّل الطلب (${n})` : barP.id === featured.id ? 'ضيف البوكس' : 'ضيفه للطلب'; }
+function upsellHtml() { const has = new Set(cart.map(l => l.id)), s = cart.flatMap(l => pairsOf(byId(l.id))).find(p => !has.has(p.id)); return s ? `<div class="upsell"><p>ماشي معاه:</p><ul>${pairCard(s)}</ul></div>` : ''; }
 function renderCart() {
   const n = itemCount(), cc = $('#cartCount');
   cc.textContent = n; cc.dataset.n = n;
   $('#cartBtn').setAttribute('aria-label', `افتح طلبك، ${n} حاجة`);
-  $('#drawerBody').innerHTML = cart.length ? linesHtml() + totalsHtml() : emptyHtml();
+  $('#drawerBody').innerHTML = cart.length ? linesHtml() + upsellHtml() + totalsHtml() : emptyHtml();
   $('#drawerFoot').innerHTML = cart.length ? '<a class="btn bur big" href="#checkout-area" data-close>كمّل الطلب</a><button class="btn cream" type="button" data-close>كمّل تفرّج</button>' : '';
   $('#summarySlot').innerHTML = cart.length ? linesHtml() + totalsHtml() : emptyHtml();
-  $('#mbarBtn').textContent = n ? `كمّل الطلب (${n})` : 'ضيف البوكس';
+  paintBar();
   if (!cart.length && !$('#reviewPanel').hidden && $('#sentNote').hidden) hideReview();
 }
 
@@ -344,10 +366,11 @@ let toastT;
 function toast(msg) { $('#toastMsg').textContent = msg; $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('show'), 3400); }
 $('#toastView').addEventListener('click', () => { $('#toast').classList.remove('show'); openDrawer(); });
 function bump() { const cb = $('#cartBtn'); cb.classList.remove('bump'); void cb.offsetWidth; cb.classList.add('bump'); }
-function quickAdd(id, qty = 1, btn) {
+function quickAdd(id, qty = 1, btn, opt = '') {
   const p = byId(id); if (!p) return;
-  const added = addItem(id, qty);
+  const added = addItem(id, qty, opt);
   if (!added) { toast(canBuy(p) ? `أقصى عدد ${MAX} — عندك ${MAX} في السلة.` : `${nm(p)} مش متاح دلوقتي.`); return; }
+  track('add_to_cart', { ids: [id], quantity: added, value: isNum(p.price) ? p.price * added : undefined });
   toast(`اتضاف ✦ ${qtyAr(added, p)} — ${nm(p)}`); bump();
   if (btn) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); burst(btn); }
 }
@@ -356,6 +379,8 @@ function quickAdd(id, qty = 1, btn) {
 document.addEventListener('click', e => {
   const addBtn = e.target.closest('[data-add]');
   if (addBtn) { if (addBtn.dataset.occasionFrom === 'split') groupSize = Number($('#friends').value); if (addBtn.hasAttribute('data-community')) { form.elements.community.checked = true; $('#communityFields').hidden = false; } quickAdd(addBtn.dataset.add, 1, addBtn); return; }
+  const bun = e.target.closest('[data-bundle]');
+  if (bun) { const b = (C.bundles || []).find(x => x.id === bun.dataset.bundle); if (b) { const n = b.items.filter(id => addItem(id, 1)); if (n.length) { track('add_to_cart', { ids: n, bundle: b.id }); bump(); burst(bun); openDrawer(); } else toast(`وصلت لأقصى عدد (${MAX}) من الاتنين.`); } return; }
   const mood = e.target.closest('[data-mood]');
   if (mood) {
     const id = mood.dataset.mood, r = $(`#occasionPills input[value="${CSS.escape(id)}"]`); if (r) r.checked = true;
@@ -369,10 +394,10 @@ document.addEventListener('click', e => {
   if (t.hasAttribute('data-close')) { closeDrawer(false); if (t.tagName === 'A' && t.getAttribute('href') === location.hash) { e.preventDefault(); route(); } return; }
   const act = t.dataset.act, buy = t.closest('.buy'), line = t.closest('.line');
   if (buy && ['dec', 'inc', 'add'].includes(act)) {
-    const inp = $('input', buy), v = clampQ(inp.value);
+    const inp = $('.qty input', buy), v = clampQ(inp.value);
     if (act === 'dec') inp.value = Math.max(1, v - 1);
     if (act === 'inc') inp.value = Math.min(MAX, v + 1);
-    if (act === 'add') { quickAdd(buy.dataset.pid, v, t); inp.value = 1; }
+    if (act === 'add') { const op = $('[data-opt]', buy); quickAdd(buy.dataset.pid, v, t, op ? op.value : ''); inp.value = 1; }
   }
   if (line) {
     const id = line.dataset.cid, l = cart.find(x => x.id === id); if (!l) return;
@@ -399,7 +424,7 @@ document.addEventListener('change', e => {
     if (t.name === 'split') { setSplitBox(t.value); renderSplit(); }
     return;
   }
-  if (t.matches('.buy input')) t.value = clampQ(t.value);
+  if (t.matches('.buy .qty input')) t.value = clampQ(t.value);
   if (t.matches('[data-act="cset"]')) setQty(t.closest('.line').dataset.cid, t.value);
 });
 
@@ -443,11 +468,12 @@ function buildMessage(d) {
   const title = p => `${nm(p)}${p.nameAr ? ' (' + p.name + ')' : ''}${sub(p) ? ' — ' + sub(p) : ''}`;
   if (cart.length === 1) {
     const l = cart[0], p = byId(l.id);
+    if (l.opt && p.option) L.push(p.option.key + ': ' + l.opt);
     L.push('المنتج: ' + title(p), 'الكمية: ' + qtyAr(l.qty, p) + (p.pieces > 1 ? ` (${l.qty * p.pieces} رول)` : ''), `سعر ال${unitAr(p)}: ` + (isNum(p.price) ? fmt(p.price) + (p.deliveryIncluded ? ' (شامل التوصيل)' : '') : TBC));
   } else {
-    L.push('المنتجات:'); cart.forEach((l, i) => { const p = byId(l.id); L.push(`${i + 1}. ${title(p)} — الكمية: ${l.qty} — السعر: ${isNum(p.price) ? fmt(p.price) : TBC}`); });
+    L.push('المنتجات:'); cart.forEach((l, i) => { const p = byId(l.id); L.push(`${i + 1}. ${title(p)} — الكمية: ${l.qty} — السعر: ${isNum(p.price) ? fmt(p.price) : TBC}${l.opt && p.option ? ` — ${p.option.key}: ${l.opt}` : ''}`); });
   }
-  L.push('المجموع: ' + (t.subtotal !== null ? fmt(t.subtotal) : TBC));
+  L.push('المجموع: ' + (t.subtotal !== null ? fmt(t.subtotal) : t.known > 0 ? fmt(t.known) + ' للأصناف المسعّرة + الباقي ' + TBC : TBC));
   L.push('التوصيل: ' + (t.included ? 'مشمول' : t.fee !== null ? fmt(t.fee) + ' (J\'S هتأكده)' : TBC));
   L.push('الإجمالي النهائي: ' + (t.total !== null ? fmt(t.total) + (t.included ? ' (شامل كل حاجة)' : ' (J\'S هتأكده)') : TBC));
   if (d.occasion) L.push('المود: ' + d.occasion);
@@ -471,11 +497,13 @@ form.addEventListener('submit', e => {
   lastMsg = buildMessage({ name: f.name.value.trim(), phone: normPhone(f.phone.value), area: f.area.value.trim(), address: flat(f.address.value), notes: f.notes.value.trim().replace(/\s*\n\s*/g, ' '), occasion: oc ? oc.ar : '', group: groupSize && groupSize > 1 ? groupSize : null, gift: f.gift.checked, rname: f.rname.value.trim(), rphone: normPhone(f.rphone.value), community: f.community.checked, insta: (v => v ? (v.startsWith('@') ? v : '@' + v) : '')(f.insta.value.trim().replace(/\s+/g, '')) });
   $('#msgPreview').textContent = lastMsg;
   $('#waLink').href = WA + '?text=' + encodeURIComponent(lastMsg);
+  track('begin_checkout', { ids: cart.map(l => l.id), value: totals().subtotal ?? undefined });
   $('#sentNote').hidden = true; $('#formPanel').hidden = true; $('#reviewPanel').hidden = false;
   $('#reviewPanel').scrollIntoView({ block: 'start' }); $('#reviewPanel').focus({ preventScroll: true });
 });
 function hideReview() { $('#reviewPanel').hidden = true; $('#formPanel').hidden = false; }
 $('#editBtn').addEventListener('click', () => { hideReview(); $('#f-name').focus(); });
+$('#waLink').addEventListener('click', () => track('whatsapp_order_opened', { ids: cart.map(l => l.id), value: totals().subtotal ?? undefined }));
 $('#waLink').addEventListener('click', () => setTimeout(() => { $('#sentNote').hidden = false; }, 300));
 $('#copyMsg').addEventListener('click', async e => { try { await navigator.clipboard.writeText(lastMsg); e.target.textContent = 'اتنسخ ✓'; } catch (err) { e.target.textContent = 'النسخ مقفول هنا — حدد النص اللي فوق'; } });
 $('#newOrder').addEventListener('click', () => { cart = []; groupSize = null; save(); $('#sentNote').hidden = true; hideReview(); location.hash = 'home'; });
@@ -493,7 +521,7 @@ $('#copyAlias').addEventListener('click', async () => { try { await navigator.cl
 function closeMenu() { $('#nav').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); }
 $('#menuBtn').addEventListener('click', () => { const o = !$('#nav').classList.contains('open'); $('#nav').classList.toggle('open', o); $('#menuBtn').setAttribute('aria-expanded', String(o)); });
 $('#nav').addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
-$('#mbarBtn').addEventListener('click', e => { if (itemCount()) location.hash = 'checkout-area'; else quickAdd(featured.id, 1, e.currentTarget); });
+$('#mbarBtn').addEventListener('click', e => { if (itemCount()) location.hash = 'checkout-area'; else { const op = currentView === 'product' && $('#detailSlot [data-opt]'); quickAdd(barP.id, 1, e.currentTarget, op ? op.value : ''); } });
 
 /* ---------- ميلان صورة الهيرو ---------- */
 const hp = $('#heroPic');
@@ -661,26 +689,28 @@ function rebounce() { if (!bounceObs) return; $$('.view.active [data-bounce]:not
 })();
 
 /* ---------- التنقل بين الصفحات ---------- */
-const VIEWS = ['home', 'rolls', 'story', 'order'];
-const ANCHORS = { boxes: 'home', faq: 'order', payment: 'order', 'checkout-area': 'order', pour: 'home', unbox: 'home', split: 'home', moods: 'home', gallery: 'home', jana: 'home', 'first-drop': 'home' };
-const TITLES = { home: "J'S — حاجة حلوة صغيرة تعدّل المود كله", rolls: "المنيو — J'S", story: "حكايتنا — J'S", order: "اطلب دلوقتي — J'S" };
+const VIEWS = ['home', 'rolls', 'story', 'order', 'bake'];
+const ANCHORS = { boxes: 'home', faq: 'order', payment: 'order', 'checkout-area': 'order', pour: 'home', unbox: 'home', split: 'home', moods: 'home', gallery: 'home', jana: 'home', 'first-drop': 'home', season: 'home', drops: 'home', 'bake-teaser': 'home', bundles: 'home', 'bake-form': 'bake', 'bake-how': 'bake' };
+const TITLES = { home: "J'S — حاجة حلوة صغيرة تعدّل المود كله", rolls: "المنيو — J'S", story: "حكايتنا — J'S", order: "اطلب دلوقتي — J'S", bake: "اخبزها في بيتك — J'S" };
 let currentView = null;
 function show(view) {
   $$('.view').forEach(v => v.classList.toggle('active', v.dataset.view === view));
   $$('[data-nav]').forEach(a => a.dataset.nav === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   currentView = view; if (TITLES[view]) document.title = TITLES[view];
-  $('#mbar').classList.toggle('hide', view === 'order'); document.body.classList.toggle('has-mbar', view !== 'order');
+  const noBar = view === 'order' || view === 'bake'; $('#mbar').classList.toggle('hide', noBar); document.body.classList.toggle('has-mbar', !noBar); barP = featured; paintBar();
   observeReveals(); rebounce();
 }
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)), prev = currentView;
   if (h === 'main') { $('#main').focus(); return; }
   const prod = P.find(p => p.slug === h);
-  if (prod) { show('product'); renderDetail(prod); observeReveals(); window.scrollTo(0, 0); return; }
+  if (prod && isSpecial(prod)) { show('bake'); track('view_item', { ids: [prod.id], item_name: prod.name }); window.scrollTo(0, 0); return; }
+  if (prod) { show('product'); if (canBuy(prod)) { barP = prod; paintBar(); } renderDetail(prod); observeReveals(); window.scrollTo(0, 0); return; }
   if (ANCHORS[h]) { if (currentView !== ANCHORS[h]) show(ANCHORS[h]); requestAnimationFrame(() => { const el = document.getElementById(h); el && el.scrollIntoView({ block: 'start' }); }); return; }
   show(VIEWS.includes(h) ? h : 'home');
   if (prev !== null || h) window.scrollTo(0, 0);
 }
+window.JSApp = { C, P, $, $$, esc, nm, byId, canBuy, priceLabel, reduced, track, burst, toast, WA, cityAr, phoneRule, normPhone, isNum };
 window.addEventListener('hashchange', route);
 $('[data-skip]').addEventListener('click', e => { e.preventDefault(); $('#main').focus(); });
 
@@ -707,5 +737,6 @@ function renderSetup() {
 $('#year').textContent = new Date().getFullYear();
 renderBoxes(); renderMenu(); renderFounder(); renderDrop(); renderFaq(); renderInstagram(); renderAreaField(); renderGallery(); renderMoods(); renderSplit();
 restoreDraft(); paintDelivery(); renderCart(); renderSetup();
+document.dispatchEvent(new Event('jsapp:ready'));
 route();
 }
