@@ -30,6 +30,9 @@ const sub = p => p.subtitleAr || p.subtitle || '';
 const unitAr = p => p.unitLabel === 'box' ? 'بوكس' : 'رول';
 const qtyAr = (n, p) => `${n} ${unitAr(p)}`;
 const cityAr = C.delivery.cityAr || 'إسكندرية';
+const EXCEPT_AR = (C.delivery.exceptAr || []).join(' و ');
+const INCL = 'شامل التوصيل في ' + cityAr + (EXCEPT_AR ? ' بس ما عدا ' + EXCEPT_AR : '');
+const INCL_SHORT = 'مشمول في ' + cityAr + (EXCEPT_AR ? ' بس ما عدا ' + EXCEPT_AR : '');
 
 /* ---------- الصور والحركة ورندرات الـ 3D ---------- */
 const MEDIA = {
@@ -56,7 +59,6 @@ const isSpecial = p => p.availability === 'special-order';
 /* التتبع: كل حدث بيتبعت لـ dataLayer وGA4 وMeta لو متفعلين في config.js */
 const track = (name, data = {}) => { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: name }, data)); if (window.gtag) gtag('event', name, data); const M = { view_item: 'ViewContent', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', generate_lead: 'Lead', whatsapp_order_opened: 'Contact' }[name]; if (window.fbq && M) fbq('track', M, isNum(data.value) ? { value: data.value, currency: 'EGP', content_ids: data.ids } : { content_ids: data.ids }); } catch (e) {} };
 const tagFor = k => MEDIA[k].live ? '' : isRender(k) ? '<span class="tagm">3D</span>' : MEDIA[k].anim ? '<span class="tagm">متحرك</span>' : '';
-const RENDER_NOTE = 'رندر 3D — بيتبدل بصورة البوكس الحقيقية';
 
 /* ---------- السلة ---------- */
 let cart = sanitize(store.get('js-cart-v2'));
@@ -93,7 +95,7 @@ $$('[data-price-box]').forEach(el => { const b = byId('big-mood-box'); if (b && 
 function buyBlock(p, ctx) {
   const badges = [];
   badges.push(canBuy(p) ? (p.confirm ? '<li class="ask">اطلبه دلوقتي… والتوفر بيتأكد على الواتساب</li>' : '<li class="ok">متاح للطلب</li>') : isSpecial(p) ? '<li class="ask">طلب خاص</li>' : `<li class="soon">${p.availability === 'sold-out' ? 'خلص حاليًا' : 'قريب'}</li>`);
-  if (p.deliveryIncluded) badges.push('<li>التوصيل مشمول</li>');
+  if (p.deliveryIncluded) badges.push('<li>التوصيل مشمول' + (EXCEPT_AR ? ' ما عدا ' + EXCEPT_AR : '') + '</li>');
   badges.push(`<li>${esc(cityAr)}</li>`);
   const price = `<span class="price${isNum(p.price) ? '' : ' tbc'}">${esc(priceLabel(p))}${isNum(p.price) && p.deliveryIncluded ? '<small>شامل</small>' : ''}</span>`;
   if (isSpecial(p)) return `<div class="buy"><div class="pricerow"><span class="price tbc">السعر حسب الطلب — J'S بتبعتلك عرض سعر</span></div><ul class="badges">${badges.join('')}</ul><div class="buyrow"><a class="btn bur big" href="#bake-form">ابعت طلب خاص</a></div></div>`;
@@ -131,7 +133,7 @@ function renderMenu() {
       </div></article>`;
     const shot = p.id === 'classic-roll' ? 'rollWide' : (PRODUCT_SHOTS[p.id] || [])[0];
     return `<article class="menu-card reveal${canBuy(p) || isSpecial(p) ? '' : ' soon'}">
-      <div class="pic${isSpecial(p) ? ' pic-contain' : ''}"><img src="${esc(shot ? photo(shot) : p.image)}" alt="${esc(shot ? MEDIA[shot].alt : nm(p))}" loading="lazy"${fitCls(shot)}>${p.featured ? '<span class="sticker cream">التوقيع بتاعنا</span>' : (canBuy(p) || isSpecial(p)) ? (p.tagAr ? `<span class="sticker">${esc(p.tagAr)}</span>` : '') : '<span class="sticker bur">قريب</span>'}${shot && isRender(shot) ? `<span class="ph">${RENDER_NOTE}</span>` : ''}</div>
+      <div class="pic${isSpecial(p) ? ' pic-contain' : ''}"><img src="${esc(shot ? photo(shot) : p.image)}" alt="${esc(shot ? MEDIA[shot].alt : nm(p))}" loading="lazy"${fitCls(shot)}>${p.featured ? '<span class="sticker cream">التوقيع بتاعنا</span>' : (canBuy(p) || isSpecial(p)) ? (p.tagAr ? `<span class="sticker">${esc(p.tagAr)}</span>` : '') : '<span class="sticker bur">قريب</span>'}</div>
       <div class="body">
         <h2><a href="#${esc(p.slug)}">${esc(nm(p))}</a></h2>
         <p class="en-name" lang="en" dir="ltr">${esc(p.name)}</p>
@@ -164,7 +166,7 @@ function renderDetail(p) {
       ${buyBlock(p, 'pd')}
       <ul class="facts">
         ${fact('جواه إيه', d.inside, '')}
-        ${fact('السعر', isNum(p.price) ? fmt(p.price) + (p.deliveryIncluded ? ' — شامل التوصيل في ' + cityAr : '') : '', 'J\'S بتأكده على الواتساب.')}
+        ${fact('السعر', isNum(p.price) ? fmt(p.price) + (p.deliveryIncluded ? ' — ' + INCL : '') : '', 'J\'S بتأكده على الواتساب.')}
         ${fact('المكونات', d.ingredients, 'هتتكتب هنا قريب — اسأل J\'S على الواتساب.')}
         ${fact('الحساسية', d.allergens, 'عندك حساسية؟ اسأل J\'S على الواتساب قبل ما تطلب.')}
         <li><b>التوصيل</b><span data-delivery-text></span></li>
@@ -179,7 +181,7 @@ function renderDetail(p) {
     const m = $('#pdMain');
     if (!k) { m.innerHTML = `<img src="${esc(p.image)}" alt="${esc(nm(p))}">`; return; }
     if (MEDIA[k].live) { m.innerHTML = '<div class="pd3d" dir="ltr"></div><div class="b3-hint" dir="rtl">اسحب عشان تلفّه · دوس عشان تفتحه</div>'; mountBox($('.pd3d', m), p, { open: true, rx: -34, ry: -28, fitW: 820 }); return; }
-    m.innerHTML = `<img src="${esc(photo(k))}" alt="${esc(MEDIA[k].alt)}"${fitCls(k)}>${isRender(k) ? `<span class="ph">${RENDER_NOTE}</span>` : ''}`;
+    m.innerHTML = `<img src="${esc(photo(k))}" alt="${esc(MEDIA[k].alt)}"${fitCls(k)}>`;
   };
   showShot(main);
   $$('#detailSlot .thumb').forEach(t => t.addEventListener('click', () => {
@@ -202,7 +204,7 @@ function renderBoxes() {
     <h3><a href="#${esc(b.slug)}">${esc(nm(b))}</a></h3>
     <p class="en-name" lang="en" dir="ltr">${esc(b.name)}</p>
     <p class="sc-line">${esc(b.descriptionAr || b.description)}</p>
-    <div class="ticket sc-price"><b>${esc(fmt(b.price))}</b><small>${b.deliveryIncluded ? 'شامل التوصيل' : 'التوصيل بيتأكد'}</small></div>
+    <div class="ticket sc-price"><b>${esc(fmt(b.price))}</b><small>${b.deliveryIncluded ? esc(INCL) : 'التوصيل بيتأكد'}</small></div>
     <button class="btn ${b.featured ? 'cream' : 'bur'} big" type="button" data-add="${esc(b.id)}">ضيفه للطلب</button>
   </article>`).join('');
   $$('[data-box3d]', g).forEach(el => {
@@ -250,7 +252,7 @@ function deliveryText() {
   const d = C.delivery, parts = [];
   const incl = BOXES.length && BOXES.every(b => b.deliveryIncluded && isNum(b.price));
   parts.push('التوصيل متاح في ' + cityAr + (d.areas.length ? ' — ' + d.areas.join('، ') : '') + '.');
-  if (incl) parts.push(BOXES.length > 1 ? 'وداخل في سعر بوكسات الكلاسيك.' : `وداخل في سعر ${nm(BOXES[0])} (${fmt(BOXES[0].price)}).`);
+  if (incl) parts.push((BOXES.length > 1 ? 'وداخل في سعر بوكسات الكلاسيك' : `وداخل في سعر ${nm(BOXES[0])} (${fmt(BOXES[0].price)})`) + (EXCEPT_AR ? '، بس ما عدا ' + EXCEPT_AR : '') + '.');
   else parts.push(isNum(d.fee) ? 'مصاريف التوصيل: ' + fmt(d.fee) + '.' : 'مصاريف التوصيل بتتأكد على الواتساب.');
   parts.push(d.eta ? d.eta + '.' : 'J\'S بتأكد التوفر وميعاد التوصيل على الواتساب.');
   return parts.join(' ');
@@ -263,7 +265,7 @@ function renderFaq() {
   const qa = [
     ['أطلب إزاي؟', `اختار <a href="#boxes">حجم البوكس</a> وضيفه، اكتب بياناتك في <a href="#order">صفحة الطلب</a>، ودوس <b>كمّل على الواتساب</b>. هتلاقي الرسالة مكتوبة جاهزة — دوس إرسال بس.`],
     ['البوكس فيه إيه؟', `رول سينامون كلاسيك، وفي ${BOXES.length} أحجام: ${BOXES.map(b => b.pieces + ' رول').join('، ')}.`],
-    ['بكام؟', `${list}<br>${allIncl ? 'كلهم شامل التوصيل في ' + esc(cityAr) + '. مفيش أي حاجة زيادة.' : 'J\'S بتأكد التوصيل معاك على الواتساب.'}`],
+    ['بكام؟', `${list}<br>${allIncl ? 'كلهم ' + esc(INCL) + '. مفيش أي حاجة زيادة.' : 'J\'S بتأكد التوصيل معاك على الواتساب.'}`],
     ['كده الطلب اتأكد؟', 'لسه. رسالتك دي طلب، وJ\'S بترد تأكد التوفر وميعاد التوصيل. الطلب بيتأكد لما J\'S تقول.'],
     ['بتوصّلوا فين؟', `${esc(cityAr)}. ${d.areas.length ? 'المناطق دلوقتي: ' + esc(d.areas.join('، ')) + '.' : 'اكتب منطقتك في الفورم وJ\'S هتأكد التوصيل ليها.'}`],
     ['هيوصل إمتى؟', d.eta ? esc(d.eta) + '.' : 'J\'S بتأكد معاك ميعاد التوصيل على الواتساب. مش هنخمّن.'],
@@ -317,14 +319,14 @@ function totalsHtml() {
   return `<dl class="totals">
     ${rolls ? `<div><dt>عدد الرولز الكلاسيك</dt><dd>${rolls}</dd></div>` : ''}
     <div><dt>المجموع</dt><dd>${t.subtotal !== null ? fmt(t.subtotal) : partial ? fmt(t.known) + ' + الجديد' : TBC}</dd></div>
-    <div><dt>التوصيل (${esc(cityAr)})</dt><dd class="${t.included ? 'incl' : ''}">${t.included ? 'مشمول' : t.fee !== null ? fmt(t.fee) : TBC}</dd></div>
+    <div><dt>التوصيل (${esc(cityAr)})</dt><dd class="${t.included ? 'incl' : ''}">${t.included ? esc(INCL_SHORT) : t.fee !== null ? fmt(t.fee) : TBC}</dd></div>
     <div class="grand"><dt>الإجمالي</dt><dd>${t.total !== null ? fmt(t.total) : TBC}</dd></div>
   </dl>${t.included && t.total !== null ? '<p class="note" style="margin-top:8px">ده السعر كله… ولا جنيه زيادة. J\'S بتأكد التوفر وميعاد التوصيل على الواتساب.</p>' : t.subtotal === null ? '<p class="note" style="margin-top:8px">في حاجة جديدة في طلبك سعرها بيتأكد على الواتساب. J\'S هتبعتلك الإجمالي النهائي قبل ما تدفع أي حاجة.</p>' : ''}`;
 }
 const emptyHtml = () => `<div class="empty"><img src="assets/photos/roll-hero.webp" alt="" width="150" height="188" style="border-radius:14px;border:2px solid var(--esp);object-fit:cover"><h3>السلة فاضية… والمود واقف.</h3><p>حاجة حلوة على بُعد دوسة.</p><div class="buyrow" style="justify-content:center"><button class="btn bur" type="button" data-add="${esc(featured.id)}">ضيف ${esc(nm(featured))}</button><a class="btn cream" href="#boxes" data-close>شوف الأحجام</a></div></div>`;
 /* البار بتاع الموبايل بيبيع المنتج اللي الزبون واقف عليه */
 let barP = featured;
-function paintBar() { const n = itemCount(); $('#mbar p').innerHTML = `<b>${esc(nm(barP))}</b><br><span>${esc(priceLabel(barP))}</span>${isNum(barP.price) && barP.deliveryIncluded ? ' · شامل التوصيل' : ''}`; $('#mbarBtn').textContent = n ? `كمّل الطلب (${n})` : barP.id === featured.id ? 'ضيف البوكس' : 'ضيفه للطلب'; }
+function paintBar() { const n = itemCount(); $('#mbar p').innerHTML = `<b>${esc(nm(barP))}</b><br><span>${esc(priceLabel(barP))}</span>${isNum(barP.price) && barP.deliveryIncluded ? ' · ' + INCL : ''}`; $('#mbarBtn').textContent = n ? `كمّل الطلب (${n})` : barP.id === featured.id ? 'ضيف البوكس' : 'ضيفه للطلب'; }
 function upsellHtml() { const has = new Set(cart.map(l => l.id)), s = cart.flatMap(l => pairsOf(byId(l.id))).find(p => !has.has(p.id)); return s ? `<div class="upsell"><p>ماشي معاه:</p><ul>${pairCard(s)}</ul></div>` : ''; }
 function renderCart() {
   const n = itemCount(), cc = $('#cartCount');
@@ -412,7 +414,7 @@ document.addEventListener('click', e => {
 function syncHero(id) {
   const p = boxOf(id), add = $('#heroAdd');
   add.dataset.add = p.id; $('.tag', add).textContent = fmt(p.price);
-  $('#heroNote').innerHTML = `<b>${esc(nm(p))}</b> · ${p.pieces} رول — شامل التوصيل في ${esc(cityAr)}… ولا جنيه زيادة.`;
+  $('#heroNote').innerHTML = `<b>${esc(nm(p))}</b> · ${p.pieces} رول — ${esc(INCL)}… ولا جنيه زيادة.`;
 }
 $('#heroSizes').innerHTML = sizePicker('hero', featured.id, 'اختار حجم البوكس');
 syncHero(featured.id);
@@ -469,13 +471,13 @@ function buildMessage(d) {
   if (cart.length === 1) {
     const l = cart[0], p = byId(l.id);
     if (l.opt && p.option) L.push(p.option.key + ': ' + l.opt);
-    L.push('المنتج: ' + title(p), 'الكمية: ' + qtyAr(l.qty, p) + (p.pieces > 1 ? ` (${l.qty * p.pieces} رول)` : ''), `سعر ال${unitAr(p)}: ` + (isNum(p.price) ? fmt(p.price) + (p.deliveryIncluded ? ' (شامل التوصيل)' : '') : TBC));
+    L.push('المنتج: ' + title(p), 'الكمية: ' + qtyAr(l.qty, p) + (p.pieces > 1 ? ` (${l.qty * p.pieces} رول)` : ''), `سعر ال${unitAr(p)}: ` + (isNum(p.price) ? fmt(p.price) + (p.deliveryIncluded ? ' (' + INCL + ')' : '') : TBC));
   } else {
     L.push('المنتجات:'); cart.forEach((l, i) => { const p = byId(l.id); L.push(`${i + 1}. ${title(p)} — الكمية: ${l.qty} — السعر: ${isNum(p.price) ? fmt(p.price) : TBC}${l.opt && p.option ? ` — ${p.option.key}: ${l.opt}` : ''}`); });
   }
   L.push('المجموع: ' + (t.subtotal !== null ? fmt(t.subtotal) : t.known > 0 ? fmt(t.known) + ' للأصناف المسعّرة + الباقي ' + TBC : TBC));
-  L.push('التوصيل: ' + (t.included ? 'مشمول' : t.fee !== null ? fmt(t.fee) + ' (J\'S هتأكده)' : TBC));
-  L.push('الإجمالي النهائي: ' + (t.total !== null ? fmt(t.total) + (t.included ? ' (شامل كل حاجة)' : ' (J\'S هتأكده)') : TBC));
+  L.push('التوصيل: ' + (t.included ? INCL_SHORT : t.fee !== null ? fmt(t.fee) + ' (J\'S هتأكده)' : TBC));
+  L.push('الإجمالي النهائي: ' + (t.total !== null ? fmt(t.total) + (t.included ? ' (شامل التوصيل' + (EXCEPT_AR ? ' ما عدا ' + EXCEPT_AR : '') + ')' : ' (J\'S هتأكده)') : TBC));
   if (d.occasion) L.push('المود: ' + d.occasion);
   if (d.group) L.push('هتتقسم على: ' + d.group + ' أشخاص');
   if (d.gift) L.push(`هدية: أيوه — التوصيل لـ ${d.rname} (${d.rphone})`);
@@ -542,7 +544,7 @@ function mountUnbox(id) {
   $('#ubInside').textContent = `${nm(p)} فيه ${p.pieces} رول كلاسيك.`;
   $('#ubPrice').textContent = fmt(p.price);
   $('#pcPrice').textContent = fmt(p.price);
-  $('#pcSmall').textContent = `${p.pieces} رول · شامل التوصيل`;
+  $('#pcSmall').textContent = `${p.pieces} رول · ${INCL}`;
   const add = $('#ubAdd'); add.dataset.add = p.id; $('.tag', add).textContent = fmt(p.price);
   $('#ubLink').href = '#' + p.slug; $('#ubLink').textContent = 'تفاصيل ' + nm(p);
 }

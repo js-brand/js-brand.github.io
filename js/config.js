@@ -38,6 +38,7 @@ window.JS_CONFIG = {
   delivery: {
     city: "Alexandria",
     cityAr: "إسكندرية",
+    exceptAr: ["العجمي"],         // مناطق التوصيل مش شامل فيها (من كلامها: "بس ما عدا العجمي")
     fee: null,                  // fee for items that DON'T include delivery. All three boxes already include it.
     areas: [],                  // e.g. ["Smouha", "Sporting"] → turns the area field into a dropdown
     eta: null,                  // بالعامية، مثلاً: "بيوصل في نفس اليوم للطلبات قبل 5 العصر" — بس لو أكيد
@@ -159,7 +160,7 @@ window.JS_PRODUCTS = [
     featured: false,
     details: { inside: "رول سينامون نَيّة", ingredients: null, allergens: null, size: null }
   },
-  /* البوكسات — 3 أحجام لنفس الرول الكلاسيك. كل الأسعار شاملة التوصيل في إسكندرية. */
+  /* البوكسات — 3 أحجام لنفس الرول الكلاسيك. كل الأسعار شاملة التوصيل في إسكندرية ما عدا العجمي. */
   {
     id: "mini-box",
     slug: "mini-mood-box",
